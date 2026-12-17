@@ -1,0 +1,33 @@
+{
+  "id": "tevm",
+  "architecture": "memory-client",
+  "scope": "repository",
+  "language": "javascript",
+  "files": {
+    "contracts": "src/contracts.mjs",
+    "state": "src/state.mjs",
+    "rpc": "src/rpc.mjs",
+    "common": "src/common.mjs",
+    "errors": "src/errors.mjs",
+    "codec": "src/codec.mjs",
+    "backend": "src/backend.mjs",
+    "transactions": "src/transactions.mjs",
+    "blocks": "src/blocks.mjs",
+    "abi": "src/abi.mjs",
+    "devtools": "src/devtools.mjs",
+    "client": "src/client.mjs",
+    "http": "src/http.mjs",
+    "server": "src/server.mjs",
+    "predeploys": "src/predeploys.mjs",
+    "mcp": "src/mcp.mjs",
+    "integration": "src/index.mjs"
+  },
+  "settings": {
+    "chainId": 31337
+  },
+  "linkSources": true,
+  "choices": {
+    "contracts": "repository",
+    "integration": "repository"
+  }
+}

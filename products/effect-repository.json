@@ -1,0 +1,34 @@
+{
+  "id": "tevm",
+  "architecture": "effect-service",
+  "scope": "repository",
+  "language": "javascript",
+  "files": {
+    "contracts": "src/contracts.mjs",
+    "state": "src/state.mjs",
+    "rpc": "src/rpc.mjs",
+    "effect_config": "src/effect_config.vibe",
+    "effect_codec": "src/effect_codec.vibe",
+    "effect_backend": "src/effect_backend.vibe",
+    "effect_storage": "src/effect_storage.vibe",
+    "effect_nonce": "src/effect_nonce.vibe",
+    "effect_transport": "src/effect_transport.vibe",
+    "effect_eth": "src/effect_eth.vibe",
+    "effect_engine": "src/effect_engine.vibe",
+    "effect_abi": "src/effect_abi.vibe",
+    "effect_light": "src/effect_light.vibe",
+    "effect_replay": "src/effect_replay.vibe",
+    "effect_streams": "src/effect_streams.vibe",
+    "effect_platform": "src/effect_platform.vibe",
+    "effect_server": "src/effect_server.vibe",
+    "integration": "src/index.vibe"
+  },
+  "settings": {
+    "chainId": 31337
+  },
+  "choices": {
+    "contracts": "effect-repository",
+    "integration": "effect-repository"
+  },
+  "linkSources": true
+}

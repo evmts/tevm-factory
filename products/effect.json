@@ -1,0 +1,18 @@
+{
+  "id": "tevm",
+  "architecture": "effect-service",
+  "scope": "core",
+  "language": "javascript",
+  "files": {
+    "contracts": "src/contracts.mjs",
+    "state": "src/state.mjs",
+    "rpc": "src/rpc.mjs",
+    "integration": "src/index.vibe"
+  },
+  "settings": {
+    "chainId": 31337
+  },
+  "choices": {
+    "integration": "effect"
+  }
+}

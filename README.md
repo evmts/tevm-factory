@@ -1,0 +1,43 @@
+> Read [.agents/skills/tevm-factory/SKILL.md](.agents/skills/tevm-factory/SKILL.md). Build Tevm with the Effect 4 service with an injected request handler. Run both examples, show what changed and verify the difference.
+
+# Tevm Factory
+
+An EIP-1193 memory client and a selectable VibeLang Effect service with the same local JSON-RPC behavior.
+
+[evmts/tevm](https://github.com/evmts/tevm/tree/ef892d5c3dcd4e28df439c3df15ac376fe9c59dc) is the default. For [evmts/tevm-effect](https://github.com/evmts/tevm-effect/tree/ad718f90b52d77804fc29a2b4531e59c055e3af5) select products/effect.json for the working example or products/effect-repository.json for the broader build.
+
+## Run it
+
+Use Node 24 and Bun 1.4.5.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+bun run compile
+bun run test
+node factory.mjs start
+node factory.mjs start --product products/effect.json
+```
+
+Each command after the tests builds in a fresh workspace, runs Smithers CI and prints a working example. Use createMemoryClient().request({method, params}). The generated JavaScript and VibeLang entry points expose the same local chain ID, balance, manual mining, snapshot and rollback calls. The Effect target also exposes NodeService and requestEffect. Both pass the same 32 snapshot and rollback scenarios.
+
+| Profile | Actions | What is available |
+| --- | ---: | --- |
+| [Default](products/default.json) | 13 | Recorded and runnable offline |
+| [effect](products/effect.json) | 13 | Changes three actions and shares ten |
+| [tevm architecture](products/repository.json) | 52 | 16 independent test requests ready, 16 implementations to author |
+| [effect architecture](products/effect-repository.json) | 55 | 17 independent test requests ready, 17 implementations to author |
+
+These are local development methods. No transaction execution, live Ethereum transport, wallet integration or native ZEVM backend is included in the recorded example.
+
+## Build the wider architecture
+
+[Browse the source-linked modules](docs/architecture.md) and edit the [Markdown prompts](prompts). Inspect the work before dispatching any author.
+
+```sh
+node factory.mjs build --product products/repository.json --interfaces
+node factory.mjs plan --product products/repository.json --packets .vibe/requests
+```
+
+The first command replays the tested interface in isolation. The second exports ready requests without invoking a model. Follow [the author guide](docs/author.md) to supply answers and record them. An unfinished build fails CI. No repository-wide parity is claimed.
+
+[Smithers graph](Factory.vibe) · [Acceptance checks](checks/accept.mjs) · [Provenance](NOTICE.md)

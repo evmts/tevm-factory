@@ -1,0 +1,1 @@
+Use a VibeLang entry compiled to src/index.js. Define an actual Effect 4 Context.Service and Layer for the injected node, and export createMemoryClient() plus a requestEffect(payload) using the service. Verify injectability and errors. Reference https://github.com/evmts/tevm-effect/tree/ad718f90b52d77804fc29a2b4531e59c055e3af5/src/services

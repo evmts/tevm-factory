@@ -1,0 +1,13 @@
+export function state(){
+ let balances=new Map(),height=0n,next=1n
+ const snapshots=new Map()
+ return {
+ get:key=>balances.get(key)??0n,set(key,value){balances.set(key,value)},
+ height:()=>height,mine(){height++},
+ snapshot(){const id=next++;snapshots.set(id,{height,balances:new Map(balances)});return id},
+ revert(id){const prior=snapshots.get(id);if(!prior)return false
+ balances=prior.balances;height=prior.height
+ for(const key of snapshots.keys())if(key>=id)snapshots.delete(key)
+ return true}
+ }
+}

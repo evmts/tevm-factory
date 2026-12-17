@@ -1,0 +1,18 @@
+import {hex,quantity,address,invalid} from "./contracts.mjs"
+export function dispatch(db,chainId,request){
+ const {method,params=[]}=request??{}
+ if(!Array.isArray(params)||typeof method!=="string")invalid()
+ const count=n=>{if(params.length!==n)invalid()}
+ switch(method){
+ case "eth_chainId":count(0);return hex(BigInt(chainId))
+ case "eth_blockNumber":count(0);return hex(db.height())
+ case "eth_getBalance":
+ if(params.length!==1&&!(params.length===2&&params[1]==="latest"))invalid()
+ return hex(db.get(address(params[0])))
+ case "anvil_setBalance":count(2);db.set(address(params[0]),quantity(params[1]));return true
+ case "evm_mine":count(0);db.mine();return "0x0"
+ case "evm_snapshot":count(0);return hex(db.snapshot())
+ case "evm_revert":count(1);return db.revert(quantity(params[0]))
+ default:throw Object.assign(new Error("Method not found"),{code:-32601})
+ }
+}

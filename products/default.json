@@ -1,0 +1,15 @@
+{
+  "id": "tevm",
+  "architecture": "memory-client",
+  "scope": "core",
+  "language": "javascript",
+  "files": {
+    "contracts": "src/contracts.mjs",
+    "state": "src/state.mjs",
+    "rpc": "src/rpc.mjs",
+    "integration": "src/index.mjs"
+  },
+  "settings": {
+    "chainId": 31337
+  }
+}

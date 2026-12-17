@@ -1,0 +1,15 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {createMemoryClient} from "../src/index.js"
+test("client isolation",async()=>{
+ const a=createMemoryClient(),b=createMemoryClient()
+ const account="0x"+"a".repeat(40), read={method:"eth_getBalance",params:[account]}
+ await a.request({method:"anvil_setBalance",params:[account,"0x3"]})
+ assert.equal(await a.request(read),"0x3");assert.equal(await b.request(read),"0x0")
+ await assert.rejects(a.request({method:"mine"}),{code:-32601})
+})
+import {Effect} from "effect"
+import {NodeService,requestEffect} from "../src/index.js"
+test("caller supplies the Effect service",async()=>{
+ assert.equal(await Effect.runPromise(requestEffect({method:"eth_chainId"}).pipe(Effect.provideService(NodeService,()=> "0x88"))),"0x88")
+})

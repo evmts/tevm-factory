@@ -1,0 +1,9 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {address,quantity,hex} from "../src/contracts.mjs"
+test("wire values",()=>{
+ const a="0x"+"AA".repeat(20)
+ assert.equal(address(a),a.toLowerCase())
+ for(const bad of ["0X1","0x00","0x","0x-1","0x1"+"0".repeat(64)])assert.throws(()=>quantity(bad),{code:-32602})
+ for(const v of [0n,17n,(1n<<256n)-1n])assert.equal(quantity(hex(v)),v)
+})

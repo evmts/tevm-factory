@@ -1,0 +1,15 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {dispatch} from "../src/rpc.mjs"
+import {state} from "../src/state.mjs"
+test("RPC rejects unsupported reads and non-canonical writes",()=>{
+ const db=state(),call=(method,...params)=>dispatch(db,17,{method,params}),address="0x"+"ff".repeat(20)
+ assert.equal(call("eth_chainId"),"0x11")
+ assert.equal(call("eth_getBalance",address,"latest"),"0x0")
+ assert.throws(()=>call("eth_getBalance",address,"0x5"),{code:-32602})
+ assert.throws(()=>call("anvil_setBalance",address,"0x01"),{code:-32602})
+ assert.throws(()=>call("eth_invalid"),{code:-32601})
+ const id=call("evm_snapshot");call("anvil_setBalance",address,"0x20")
+ assert.equal(call("eth_getBalance",address),"0x20")
+ assert(call("evm_revert",id));assert.equal(call("eth_getBalance",address),"0x0")
+})

@@ -1,0 +1,7 @@
+import settings from "../settings.json" with {type:"json"}
+import {state} from "./state.mjs"
+import {dispatch} from "./rpc.mjs"
+export function createMemoryClient(){
+ const db=state()
+ return {request:async payload=>dispatch(db,settings.chainId,payload)}
+}

@@ -1,0 +1,11 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {state} from "../src/state.mjs"
+test("snapshots consume descendants",()=>{
+ const a=state(),b=state()
+ a.set("x",4n);const id=a.snapshot()
+ a.mine();a.set("x",7n);const next=a.snapshot()
+ assert.equal(a.revert(999n),false)
+ assert(a.revert(id));assert(!a.revert(id));assert(!a.revert(next))
+ assert.equal(a.height(),0n);assert.equal(a.get("x"),4n);assert.equal(b.get("x"),0n)
+})
