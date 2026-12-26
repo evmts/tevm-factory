@@ -10,4 +10,6 @@ const snapshot = await call("evm_snapshot")
 await call("anvil_setBalance", addr, "0x2a")
 const balance = await call("eth_getBalance", addr)
 await call("evm_revert", snapshot)
-console.log({ chainId: await call("eth_chainId"), balance, restored: await call("eth_getBalance", addr) })
+const result = { chainId: await call("eth_chainId"), balance, restored: await call("eth_getBalance", addr) }
+if (process.argv.includes("--json")) console.log(JSON.stringify(result))
+else console.log(result)

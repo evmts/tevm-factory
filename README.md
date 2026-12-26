@@ -29,6 +29,12 @@ Each command after the tests builds in a fresh workspace, runs Smithers CI and p
 
 These are local development methods. No transaction execution, live Ethereum transport, wallet integration or native ZEVM backend is included in the recorded example.
 
+## Explore both builds
+
+[Open the interactive comparison](https://factory.smithers.sh/#tevm). Choose a step to inspect its recorded output or compare the two integration files.
+
+After compiling, run `node tools/explorer.mjs` to regenerate the comparison locally. It runs both bundled profiles in new directories, requires passing CI for the corresponding builds, runs each example and checks every published file against its recorded SHA-256. The last line names the new `explorer.json`. Earlier runs stay under `.vibe`. A missing or changed output stops the export. Inspect the associated run and CI reports before publishing.
+
 ## Build the wider architecture
 
 [Browse the source-linked modules](docs/architecture.md) and edit the [Markdown prompts](prompts). Inspect the work before dispatching any author.
