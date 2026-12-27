@@ -89,6 +89,33 @@ test("a failed gate keeps the end of its output in the CI report", async (t) => 
   assert.match(saved.errors.acceptance, /GATE_SENTINEL/)
 })
 
+test("acceptance catches a client that passes its own tests but ignores balance writes", async (t) => {
+  const dir = scratch(t)
+  const workDir = join(dir, "workspace")
+  mkdirSync(join(workDir, "src"), { recursive: true })
+  mkdirSync(join(workDir, "tests"))
+  const source = `export function createMemoryClient() {
+    return { request: async () => "0x0" }
+  }`
+  const smoke = `import { test } from "node:test"
+    import assert from "node:assert/strict"
+    import { createMemoryClient } from "../src/index.mjs"
+    test("initial block", async () => {
+      assert.equal(await createMemoryClient().request({ method: "eth_blockNumber" }), "0x0")
+    })`
+  writeFileSync(join(workDir, "src/index.mjs"), source)
+  writeFileSync(join(workDir, "tests/smoke.test.mjs"), smoke)
+  const product = { files: { integration: "src/index.mjs" } }
+  const files = { "src/index.mjs": sha256(source), "tests/smoke.test.mjs": sha256(smoke) }
+  // Verification can stop as soon as acceptance fails. Check the smoke test independently.
+  assert.equal(await gates(workDir, product).unit(), 1)
+  await assert.rejects(verify(product, { executionId: "stale-balance", workDir, files }))
+  const saved = json(dir, "ci-report.json")
+  assert.equal(saved.passed, false)
+  assert.equal(saved.checks.compile, true)
+  assert.match(saved.errors.acceptance, /AssertionError/)
+})
+
 test("the unit gate rejects unfinished tests", async (t) => {
   const dir = scratch(t)
   mkdirSync(join(dir, "tests"))
