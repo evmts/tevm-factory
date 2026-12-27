@@ -66,6 +66,16 @@ import { execFileSync } from "node:child_process"
 import { readdirSync } from "node:fs"
 import { planFor } from "../factory/engine.mjs"
 
+test("a product cannot use one output as another output's directory", () => {
+  const withIntegration = (integration) => ({ ...product, files: { ...product.files, integration } })
+  const parent = product.files.contracts
+  assert.throws(() => planFor(withIntegration(parent + "/child.mjs")), /Schema validation failed/)
+  assert.throws(() => planFor(withIntegration(parent)), /Two writers for/)
+  const nested = parent + "-helpers/child.mjs"
+  const { steps } = planFor(withIntegration(nested))
+  assert.deepEqual(steps.find((step) => step.id === "integration").writes, [nested])
+})
+
 for (const file of readdirSync("products").filter((f) => f.endsWith(".json") && f !== "default.json")) {
   const selected = JSON.parse(readFileSync(join("products", file)))
   if (selected.scope === "repository") {
