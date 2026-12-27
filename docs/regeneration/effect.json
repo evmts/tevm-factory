@@ -1,0 +1,108 @@
+{
+  "schema": "smithers/regeneration/1",
+  "profile": "effect",
+  "upstream": "evmts/tevm-effect",
+  "revision": "d65b84429932f192f33ab37e57ad0444d62601c8",
+  "scope": "recorded-example",
+  "counts": {
+    "upstream": 104,
+    "output": 8,
+    "generated": 0,
+    "reused": 8,
+    "copied": 0,
+    "identical": 0,
+    "missing": 103,
+    "divergent": 1,
+    "additional": 7
+  },
+  "generated": [],
+  "reused": [
+    "tests/contracts.test.mjs",
+    "src/contracts.mjs",
+    "tests/state.test.mjs",
+    "src/state.mjs",
+    "tests/rpc.test.mjs",
+    "src/rpc.mjs",
+    "tests/integration.test.mjs",
+    "src/index.vibe"
+  ],
+  "copied": [],
+  "identical": [],
+  "missing": 103,
+  "divergent": [
+    "src/index.vibe"
+  ],
+  "additional": [
+    "src/contracts.mjs",
+    "src/rpc.mjs",
+    "src/state.mjs",
+    "tests/contracts.test.mjs",
+    "tests/integration.test.mjs",
+    "tests/rpc.test.mjs",
+    "tests/state.test.mjs"
+  ],
+  "compilerOutputs": [
+    "build/index.js",
+    "src/index.d.ts",
+    "src/index.d.vibe.ts",
+    "src/index.js"
+  ],
+  "blobs": {
+    "src/contracts.mjs": {
+      "output": "848470cf0b8bf771250115be24f61dbda7db1265",
+      "upstream": null
+    },
+    "src/index.vibe": {
+      "output": "942280bc415cda2ce491dd2b7dc1e746801b955f",
+      "upstream": "ba27e75829e6f769528ee7ce8f738b78fa776f22"
+    },
+    "src/rpc.mjs": {
+      "output": "d27c0ebce7c100ff92df1b1d329be8f6b595cafe",
+      "upstream": null
+    },
+    "src/state.mjs": {
+      "output": "3c182d18110520e73cbdbd9db436da939c5f5929",
+      "upstream": null
+    },
+    "tests/contracts.test.mjs": {
+      "output": "1ad4c6106717aac51c1146391aa7b786a867a75e",
+      "upstream": null
+    },
+    "tests/integration.test.mjs": {
+      "output": "fb0f4a9bed22d3c198a87a225ce6675c8d0c93e3",
+      "upstream": null
+    },
+    "tests/rpc.test.mjs": {
+      "output": "f058e183d9533f0efe2e6374fb3af7cde14b7c72",
+      "upstream": null
+    },
+    "tests/state.test.mjs": {
+      "output": "3de41cf67386c557fb9124bb7198c76a1b607e52",
+      "upstream": null
+    }
+  },
+  "repeat": {
+    "identical": 8,
+    "total": 8,
+    "missing": [],
+    "extra": [],
+    "changed": [],
+    "equal": true,
+    "passed": true
+  },
+  "behavior": {
+    "passed": true,
+    "first": {
+      "compile": true,
+      "acceptance": true,
+      "unit": 5
+    },
+    "second": {
+      "compile": true,
+      "acceptance": true,
+      "unit": 5
+    }
+  },
+  "sourceParity": false,
+  "missingPathsSha256": "d3749d03f6620036e9f38b5c6406f5638f0598163ff7370ff566bdbe5a6a8154"
+}

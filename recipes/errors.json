@@ -1,0 +1,29 @@
+{
+  "engine": {
+    "ZevmBinding": "reason cause?",
+    "NodeClosed": "operation",
+    "InvalidConfig": "field value reason"
+  },
+  "rpc": {
+    "JsonRpcParse": ["message raw?", -32700],
+    "JsonRpcInvalidRequest": ["message data?", -32600],
+    "JsonRpcMethodNotFound": ["method message", -32601],
+    "JsonRpcInvalidParams": ["method message data?", -32602],
+    "JsonRpcInternal": ["method message code data?", null],
+    "ExecutionReverted": ["method message data?:string", 3],
+    "ModeUnsupported": ["method message", -32010],
+    "LightNotReady": ["method message", -32011],
+    "ProofVerification": ["method message", -32014],
+    "MalformedUpstreamProof": ["method message", -32015],
+    "GasCapExceeded": ["method message", -32000]
+  },
+  "domain": {
+    "Transport": "transport method? code? statusCode? message data? cause?",
+    "Storage": "operation key? message cause?",
+    "Codec": "unmatchedEvent? operation message cause?",
+    "SnapshotNotFound": "snapshotId",
+    "TransactionNotFound": "txHash",
+    "BlockNotFound": "selector",
+    "ReceiptTimeout": "txHash message"
+  }
+}

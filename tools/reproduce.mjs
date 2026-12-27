@@ -36,11 +36,11 @@ export function compare(first, second) {
   return {identical, total: first.size, missing, extra, changed, equal: first.size > 0 && !(missing.length + extra.length + changed.length)}
 }
 
-export function reference(dir) {
+export function reference(dir, expected = upstream) {
   const git = (...args) => execFileSync('git', ['-C',dir,...args],{encoding:'utf8', maxBuffer:64*1024*1024}).trimEnd()
   const url = git('remote','get-url','origin').replace(/\.git$/, '')
-  if (!['https://github.com/'+upstream, 'git@github.com:'+upstream, 'ssh://git@github.com/'+upstream].includes(url))
-    throw Error('Expected origin for ' + upstream)
+  if (!['https://github.com/'+expected, 'git@github.com:'+expected, 'ssh://git@github.com/'+expected].includes(url))
+    throw Error('Expected origin for ' + expected)
   const revision = git('rev-parse','--verify','refs/remotes/origin/main^{commit}')
   const files = new Map()
   for (const row of git('ls-tree','-rz','--full-tree',revision).split('\0')) {

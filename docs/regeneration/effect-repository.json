@@ -1,0 +1,66 @@
+{
+  "schema": "smithers/regeneration/1",
+  "profile": "effect-repository",
+  "upstream": "evmts/tevm-effect",
+  "revision": "d65b84429932f192f33ab37e57ad0444d62601c8",
+  "scope": "module",
+  "counts": {
+    "upstream": 104,
+    "output": 1,
+    "generated": 1,
+    "reused": 0,
+    "copied": 0,
+    "identical": 1,
+    "missing": 103,
+    "divergent": 0,
+    "additional": 0
+  },
+  "generated": [
+    "src/errors.vibe"
+  ],
+  "reused": [],
+  "copied": [],
+  "identical": [
+    "src/errors.vibe"
+  ],
+  "missing": 103,
+  "divergent": [],
+  "additional": [],
+  "compilerOutputs": [
+    "build/errors.js",
+    "src/errors.d.ts",
+    "src/errors.d.vibe.ts"
+  ],
+  "blobs": {
+    "src/errors.vibe": {
+      "output": "e20dbdf4ce732ae28b3e99300327e8d4d61579ab",
+      "upstream": "e20dbdf4ce732ae28b3e99300327e8d4d61579ab"
+    }
+  },
+  "repeat": {
+    "identical": 1,
+    "total": 1,
+    "missing": [],
+    "extra": [],
+    "changed": [],
+    "equal": true,
+    "passed": true
+  },
+  "behavior": {
+    "passed": true,
+    "first": {
+      "compile": true,
+      "rpcRoundTrips": 13,
+      "rejectsNonStringRevertData": true,
+      "engineAndUnknown": true
+    },
+    "second": {
+      "compile": true,
+      "rpcRoundTrips": 13,
+      "rejectsNonStringRevertData": true,
+      "engineAndUnknown": true
+    }
+  },
+  "sourceParity": false,
+  "missingPathsSha256": "262dd3ff8ab5610f566a80384974a729d2fc2550385e38f23856cd4a0c329650"
+}

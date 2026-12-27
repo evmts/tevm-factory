@@ -1,0 +1,9 @@
+{
+  "forks": {
+    "osaka": ["fusaka", 7823, 7825, 7883, 7918, 7934, 7939, 7951],
+    "amsterdam": ["glamsterdam", 2780, 7843, 7928, 8037],
+    "bogota": ["hegota", 8141, 8250, 8288]
+  },
+  "firstAddress": 512,
+  "precompiles": ["MLDSA44", "MLDSA65", "MLDSA87", "NTT", "LEAN_SPHINCS"]
+}
