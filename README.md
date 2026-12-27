@@ -8,17 +8,23 @@ An EIP-1193 memory client and a selectable VibeLang Effect service with the same
 
 ## Run it
 
-Use Node 24 and Bun 1.4.5.
+Use Git, Node 26.15.1 and Bun 1.4.5 to match GitHub CI.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
-bun run compile
-bun run test
+bun run verify
+```
+
+GitHub and Smithers both run `bun run verify`. After installation it works offline, compiles the factory, runs its tests and replays both recorded examples without an author. Expect `Verified` before each demo. To rerun either example after compilation, use the corresponding command below.
+
+```sh
 node factory.mjs start
 node factory.mjs start --product products/effect.json
 ```
 
-Each command after the tests builds in a fresh workspace, runs Smithers CI and prints a working example. Use createMemoryClient().request({method, params}). The generated JavaScript and VibeLang entry points expose the same local chain ID, balance, manual mining, snapshot and rollback calls. The Effect target also exposes NodeService and requestEffect. Both pass the same 32 snapshot and rollback scenarios.
+Each generated test file must run at least one passing test. Failures, skips and TODOs fail the unit gate. If verification stops, inspect the first failing command and the run directory printed under `.vibe`. For a failed gate, read `ci-report.json` there, fix the cause and rerun the checks.
+
+Use createMemoryClient().request({method, params}). The generated JavaScript and VibeLang entry points expose the same local chain ID, balance, manual mining, snapshot and rollback calls. The Effect target also exposes NodeService and requestEffect. Both pass the same 32 snapshot and rollback scenarios.
 
 | Profile | Actions | What is available |
 | --- | ---: | --- |
