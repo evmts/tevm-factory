@@ -1,0 +1,26 @@
+export function create({ providers = {} } = {}) {
+  const active = new Map()
+  return {
+    async open({ kind, signal, ...options }) {
+      if (!Object.hasOwn(providers, kind)) throw Error("Provider unavailable")
+      const c = new AbortController(),
+        guard = signal ? AbortSignal.any([signal, c.signal]) : c.signal
+      guard.throwIfAborted()
+      const handle = await providers[kind]({ ...options, signal: guard })
+      if (guard.aborted) {
+        await handle.close?.()
+        guard.throwIfAborted()
+      }
+      active.set(handle, c)
+      return handle
+    },
+    async close({ handle }) {
+      const c = active.get(handle)
+      if (c) {
+        active.delete(handle)
+        c.abort()
+        await handle.close?.()
+      }
+    },
+  }
+}

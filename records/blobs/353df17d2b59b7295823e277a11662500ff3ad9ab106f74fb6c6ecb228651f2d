@@ -1,0 +1,13 @@
+export function create({ request } = {}) {
+  const extensions = new Map()
+  return {
+    extend({ name, handler }) {
+      if (!name || typeof handler !== "function" || extensions.has(name) || /^(eth|evm|anvil)_/.test(name))
+        throw Error("Reserved method")
+      extensions.set(name, handler)
+    },
+    async request(payload) {
+      return (extensions.get(payload.method) ?? request)(payload)
+    },
+  }
+}

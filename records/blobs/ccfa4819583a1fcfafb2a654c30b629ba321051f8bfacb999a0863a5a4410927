@@ -1,0 +1,29 @@
+import { Effect as Fx } from "effect"
+import { address, quantity } from "./contracts.mjs"
+export error EthError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new EthError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  const tag = (s: string) => {
+    if (!["earliest", "latest", "safe", "finalized", "pending"].includes(s)) quantity(s)
+    return s
+  }
+  return {
+    balance: attempt(async ({ address: who, block = "latest" }: { address: string; block?: string }) =>
+      quantity(await deps.request({ method: "eth_getBalance", params: [address(who), tag(block)] })),
+    ),
+    call: attempt(async ({ transaction, block = "latest" }: any) => {
+      if (!transaction) throw Error("Missing transaction")
+      if (transaction.to !== undefined) address(transaction.to)
+      return deps.request({ method: "eth_call", params: [transaction, tag(block)] })
+    }),
+  }
+}

@@ -1,0 +1,17 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_codec.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("bytes and quantity conversions", async (t) => {
+  let c = create()
+  for (let [kind, value] of [
+    ["quantity", 1n << 200n],
+    ["bytes", new Uint8Array([0, 15, 32])],
+  ]) {
+    let hex = await run(c.encode({ kind, value }))
+    assert.deepEqual(await run(c.decode({ kind, hex })), value)
+  }
+  for (let hex of ["0x", "0x00", "empty"])
+    await assert.rejects(run(c.decode({ kind: "quantity", hex })), (e) => e._tag === "CodecError")
+})

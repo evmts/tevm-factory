@@ -1,0 +1,7 @@
+# Errors
+
+Map typed client failures to stable JSON-RPC errors and preserve structured causes privately.
+
+[Upstream responsibility](https://github.com/evmts/tevm/tree/ef892d5c3dcd4e28df439c3df15ac376fe9c59dc/packages/errors)
+
+Export create(dependencies) returning methods classify, redact. Each takes one input object and optional context. Use the shared contracts module for wiring.

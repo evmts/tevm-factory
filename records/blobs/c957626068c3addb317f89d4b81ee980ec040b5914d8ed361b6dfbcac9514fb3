@@ -1,0 +1,55 @@
+import { connect } from "./contracts.mjs"
+import { state } from "./state.mjs"
+import { dispatch } from "./rpc.mjs"
+import defaults from "../settings.json" with { type: "json" }
+export function createMemoryClient({ chainId = defaults.chainId } = {}) {
+  const db = state()
+  return { request: async (input) => dispatch(db, chainId, input) }
+}
+import { Effect as Fx, Context as Ctx, Layer as Layers } from "effect"
+import { create as make_effect_config } from "./effect_config.js"
+import { create as make_effect_codec } from "./effect_codec.js"
+import { create as make_effect_backend } from "./effect_backend.js"
+import { create as make_effect_storage } from "./effect_storage.js"
+import { create as make_effect_nonce } from "./effect_nonce.js"
+import { create as make_effect_transport } from "./effect_transport.js"
+import { create as make_effect_eth } from "./effect_eth.js"
+import { create as make_effect_engine } from "./effect_engine.js"
+import { create as make_effect_abi } from "./effect_abi.js"
+import { create as make_effect_light } from "./effect_light.js"
+import { create as make_effect_replay } from "./effect_replay.js"
+import { create as make_effect_streams } from "./effect_streams.js"
+import { create as make_effect_platform } from "./effect_platform.js"
+import { create as make_effect_server } from "./effect_server.js"
+type Request = { method: string; params?: unknown[] }
+export const NodeService = Ctx.Service<{ request: (input: Request) => Promise<unknown> }>("tevm/NodeService")
+export error NodeRequestError {
+  cause: unknown
+}
+export const services = (handler: { request: (input: Request) => Promise<unknown> }) =>
+  Layers.succeed(NodeService, handler)
+export const requestEffect = (packet: Request) =>
+  Fx.flatMap(NodeService, (node) =>
+    Fx.tryPromise({ try: () => node.request(packet), catch: (cause) => new NodeRequestError({ cause }) }),
+  )
+export function assemble(options: any = {}) {
+  const layer = services(options.node ?? createMemoryClient())
+  const request = (packet: Request, { signal }: any = {}) =>
+    Fx.runPromise(requestEffect(packet).pipe(Fx.provide(layer)), { signal })
+  return connect({
+    effect_transport: make_effect_transport({ send: request, ...options.effect_transport }),
+    effect_eth: make_effect_eth({ request, ...options.effect_eth }),
+    effect_server: make_effect_server({ request, ...options.effect_server }),
+    effect_config: make_effect_config(options.effect_config),
+    effect_codec: make_effect_codec(options.effect_codec),
+    effect_backend: make_effect_backend(options.effect_backend),
+    effect_storage: make_effect_storage(options.effect_storage),
+    effect_nonce: make_effect_nonce(options.effect_nonce),
+    effect_engine: make_effect_engine(options.effect_engine),
+    effect_abi: make_effect_abi(options.effect_abi),
+    effect_light: make_effect_light(options.effect_light),
+    effect_replay: make_effect_replay(options.effect_replay),
+    effect_streams: make_effect_streams(options.effect_streams),
+    effect_platform: make_effect_platform(options.effect_platform),
+  })
+}

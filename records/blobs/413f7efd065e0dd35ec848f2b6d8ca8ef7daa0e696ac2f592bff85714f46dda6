@@ -1,0 +1,15 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_backend.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("abort, acquire and close once", async (t) => {
+  let closed = 0,
+    b = create({ open: async () => ({ read: async () => 3, close: () => closed++ }) })
+  await assert.rejects(run(b.acquire({ signal: AbortSignal.abort() })))
+  let handle = await run(b.acquire({}))
+  assert.deepEqual(await Promise.all([handle.read(), handle.read()]), [3, 3])
+  await run(b.release({ handle }))
+  await run(b.release({ handle }))
+  assert.equal(closed, 1)
+})

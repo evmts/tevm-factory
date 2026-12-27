@@ -1,0 +1,37 @@
+export function state() {
+  let height = 0n,
+    last = 0n,
+    balances = new Map(),
+    code = new Map(),
+    slots = new Map(),
+    time = 0n,
+    snapshots = new Map()
+  return {
+    get: (a) => balances.get(a) ?? 0n,
+    set: (a, v) => balances.set(a, v),
+    code: (a) => code.get(a) ?? "0x",
+    setCode: (a, v) => code.set(a, v),
+    slot: (a, key) => slots.get(a + ":" + key) ?? "0x" + "00".repeat(32),
+    setSlot: (a, key, v) => slots.set(a + ":" + key, v),
+    advance: (delta) => (time += delta),
+    height: () => height,
+    mine: () => ++height,
+    snapshot() {
+      const id = ++last
+      snapshots.set(id, {
+        balances: new Map(balances),
+        code: new Map(code),
+        slots: new Map(slots),
+        time,
+        height,
+      })
+      return id
+    },
+    revert(id) {
+      if (!snapshots.has(id)) return false
+      ;({ balances, code, slots, time, height } = snapshots.get(id))
+      for (let key of snapshots.keys()) if (key >= id) snapshots.delete(key)
+      return true
+    },
+  }
+}

@@ -1,0 +1,51 @@
+import { connect } from "./contracts.mjs"
+import { state } from "./state.mjs"
+import { dispatch } from "./rpc.mjs"
+import defaults from "../settings.json" with { type: "json" }
+export function createMemoryClient({ chainId = defaults.chainId } = {}) {
+  const db = state()
+  return { request: async (input) => dispatch(db, chainId, input) }
+}
+import { create as make_common } from "./common.mjs"
+import { create as make_errors } from "./errors.mjs"
+import { create as make_codec } from "./codec.mjs"
+import { create as make_backend } from "./backend.mjs"
+import { create as make_transactions } from "./transactions.mjs"
+import { create as make_blocks } from "./blocks.mjs"
+import { create as make_abi } from "./abi.mjs"
+import { create as make_devtools } from "./devtools.mjs"
+import { create as make_client } from "./client.mjs"
+import { create as make_http } from "./http.mjs"
+import { create as make_server } from "./server.mjs"
+import { create as make_predeploys } from "./predeploys.mjs"
+import { create as make_mcp } from "./mcp.mjs"
+export function assemble(options = {}) {
+  const db = state(),
+    local = async (input) => dispatch(db, options.chainId ?? defaults.chainId, input)
+  const client = make_client({ request: options.request ?? local })
+  const request = client.request
+  const localProvider = ({ signal }) => {
+    const node = createMemoryClient()
+    return {
+      request: (input) => {
+        signal.throwIfAborted()
+        return node.request(input)
+      },
+    }
+  }
+  return connect({
+    client,
+    devtools: make_devtools({ db }),
+    mcp: make_mcp({ request }),
+    server: make_server({ request, subscribe: options.subscribe }),
+    backend: make_backend({ providers: { local: localProvider, ...options.providers } }),
+    common: make_common(options.common),
+    errors: make_errors(options.errors),
+    codec: make_codec(options.codec),
+    transactions: make_transactions(options.transactions),
+    blocks: make_blocks(options.blocks),
+    abi: make_abi(options.abi),
+    http: make_http(options.http),
+    predeploys: make_predeploys(options.predeploys),
+  })
+}

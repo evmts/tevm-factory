@@ -1,0 +1,30 @@
+import { Effect as Fx } from "effect"
+
+export error LightError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new LightError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  const verified = new Map()
+  return {
+    prove: attempt(async (input: any) => {
+      const { checkpoint, key, value } = input
+      if (!checkpoint || !key || !deps.verify || (await deps.verify(input)) !== true)
+        throw Error("Unverified proof")
+      verified.set(JSON.stringify([checkpoint, key]), structuredClone(value))
+      return true
+    }),
+    query: attempt(async ({ checkpoint, key }: any) => {
+      const id = JSON.stringify([checkpoint, key])
+      if (!verified.has(id)) throw Error("Unverified checkpoint")
+      return structuredClone(verified.get(id))
+    }),
+  }
+}

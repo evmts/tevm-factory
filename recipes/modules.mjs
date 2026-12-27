@@ -7,6 +7,8 @@ import spec from './common.json' with { type: 'json' }
 import { errors } from './effect.mjs'
 
 export const profiles = {
+  'repository-replay': { upstream: 'evmts/tevm', product: 'repository' },
+  'effect-repository-replay': { upstream: 'evmts/tevm-effect', product: 'effect-repository' },
   default: { upstream: 'evmts/tevm' },
   effect: { upstream: 'evmts/tevm-effect' },
   repository: { upstream: 'evmts/tevm', generate: registry, verify: verifyRegistry },

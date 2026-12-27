@@ -1,0 +1,20 @@
+import { address, invalid } from "./contracts.mjs"
+export function create({} = {}) {
+  const chains = new Map()
+  return {
+    initialize({ chainId, contracts }) {
+      const map = new Map()
+      for (const item of contracts) {
+        const a = address(item.address)
+        if (map.has(a) || typeof item.code !== "string" || !/^0x(?:[a-f0-9]{2})+$/i.test(item.code)) invalid()
+        map.set(a, Object.freeze({ address: a, code: item.code }))
+      }
+      chains.set(BigInt(chainId), map)
+    },
+    resolve({ chainId, address: input }) {
+      const entry = chains.get(BigInt(chainId))?.get(address(input))
+      if (!entry) invalid()
+      return entry
+    },
+  }
+}

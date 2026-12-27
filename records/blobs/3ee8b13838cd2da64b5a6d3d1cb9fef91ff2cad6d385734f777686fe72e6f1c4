@@ -1,0 +1,18 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { dispatch } from "../src/rpc.mjs"
+import { state } from "../src/state.mjs"
+test("strict canonical requests and method failures", async (t) => {
+  const db = state(),
+    address = "0x" + "01".repeat(20),
+    call = (method, ...params) => dispatch(db, 31337, { method, params })
+  assert.equal(call("eth_chainId"), "0x7a69")
+  call("anvil_setBalance", address, "0x10")
+  const id = call("evm_snapshot")
+  call("anvil_setBalance", address, "0xf")
+  assert(call("evm_revert", id))
+  assert.equal(call("eth_getBalance", address), "0x10")
+  assert.throws(() => call("anvil_setBalance", address, "0x01"), { code: -32602 })
+  assert.throws(() => call("eth_getBalance", address, "earliest"), { code: -32602 })
+  assert.throws(() => call("x"), { code: -32601 })
+})

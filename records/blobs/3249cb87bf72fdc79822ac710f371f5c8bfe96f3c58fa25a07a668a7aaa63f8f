@@ -1,0 +1,7 @@
+# Mcp
+
+Expose a capability-scoped local tool catalog over the same actions with strict input schemas.
+
+[Upstream responsibility](https://github.com/evmts/tevm/tree/ef892d5c3dcd4e28df439c3df15ac376fe9c59dc/packages/mcp)
+
+Export create(dependencies) returning methods catalog, invoke. Each takes one input object and optional context. Use the shared contracts module for wiring.

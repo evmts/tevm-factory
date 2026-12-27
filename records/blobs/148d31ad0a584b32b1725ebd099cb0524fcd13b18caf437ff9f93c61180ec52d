@@ -1,0 +1,35 @@
+import { Effect as Fx } from "effect"
+
+export error BackendError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new BackendError({ cause }),
+    })
+}
+export function scoped(options: any, deps: any) {
+  const service = create(deps)
+  return Fx.acquireRelease(service.acquire(options), (handle) => Fx.orDie(service.release({ handle })))
+}
+export function create(deps: any = {}) {
+  const live = new Set()
+  return {
+    acquire: attempt(async ({ signal, ...options }: any, fiber) => {
+      const guard = signal ? AbortSignal.any([signal, fiber]) : fiber
+      guard.throwIfAborted()
+      let handle = await deps.open({ ...options, signal: guard })
+      if (guard.aborted) {
+        await handle.close()
+        guard.throwIfAborted()
+      }
+      live.add(handle)
+      return handle
+    }),
+    release: attempt(async ({ handle }: any) => {
+      if (live.delete(handle)) await handle.close()
+    }),
+  }
+}

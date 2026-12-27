@@ -1,0 +1,7 @@
+# Backend
+
+Model backend acquisition, resources and shutdown as scoped Effect layers with injectable capabilities.
+
+[Upstream responsibility](https://github.com/evmts/tevm-effect/tree/ad718f90b52d77804fc29a2b4531e59c055e3af5/src/services/backend.vibe)
+
+Export create(dependencies) returning methods acquire, release. Each takes one input object and optional context. Use the shared contracts module for wiring.

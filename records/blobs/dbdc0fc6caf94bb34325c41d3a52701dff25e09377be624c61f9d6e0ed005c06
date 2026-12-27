@@ -1,0 +1,15 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/http.mjs"
+test("reorder batch, reject repeated IDs, malformed JSON and cancelled calls", async (t) => {
+  const batch = [1, 2].map((id) => ({ id, jsonrpc: "2.0", method: "read" }))
+  const success = batch.map((x) => ({ id: x.id, jsonrpc: "2.0", result: x.id }))
+  let response = JSON.stringify([...success].reverse()),
+    h = create({ send: async () => response })
+  assert.deepEqual(await h.batch({ requests: batch }), success)
+  for (let text of ["bad", JSON.stringify([success[0], success[0]])]) {
+    response = text
+    await assert.rejects(h.batch({ requests: batch }))
+  }
+  await assert.rejects(h.batch({ requests: batch, signal: AbortSignal.abort() }))
+})

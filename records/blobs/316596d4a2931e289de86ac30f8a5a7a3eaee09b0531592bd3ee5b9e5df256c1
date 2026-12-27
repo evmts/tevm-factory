@@ -1,0 +1,18 @@
+export function create({} = {}) {
+  const messages = new Map([
+    [-32700, "Parse error"],
+    [-32600, "Invalid request"],
+    [-32601, "Method not found"],
+    [-32602, "Invalid params"],
+    [3, "Execution reverted"],
+    [-32603, "Internal error"],
+  ])
+  function classify(cause) {
+    let code = messages.has(cause?.code) ? cause.code : -32603
+    const result = { code, message: messages.get(code) }
+    if (code === 3 && typeof cause.data === "string" && /^0x(?:[0-9a-f]{2})*$/i.test(cause.data))
+      result.data = cause.data
+    return Object.defineProperty(result, "cause", { value: cause })
+  }
+  return { classify, redact: (input) => ({ ...classify(input) }) }
+}

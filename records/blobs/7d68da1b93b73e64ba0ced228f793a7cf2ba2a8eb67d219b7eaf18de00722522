@@ -1,0 +1,41 @@
+import { Effect as Fx } from "effect"
+
+export error StorageError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new StorageError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  let storage = new Map(),
+    seq = 0
+  const saved = new Map()
+  return {
+    read: attempt(async ({ key, id, fork = "local", overrides }: any) => {
+      let db = id === undefined ? storage : saved.get(id)
+      if (!db) throw Error("Unknown snapshot")
+      return structuredClone(
+        overrides && Object.hasOwn(overrides, key) ? overrides[key] : db.get(JSON.stringify([fork, key])),
+      )
+    }),
+    write: attempt(async ({ key, value, fork = "local", signal }: any) => {
+      signal?.throwIfAborted()
+      storage.set(JSON.stringify([fork, key]), structuredClone(value))
+    }),
+    snapshot: attempt(async ({ restore }: any) => {
+      if (restore !== undefined) {
+        if (!saved.has(restore)) throw Error("Unknown snapshot")
+        storage = structuredClone(saved.get(restore))
+        for (const key of saved.keys()) if (key >= restore) saved.delete(key)
+        return restore
+      }
+      saved.set(++seq, structuredClone(storage))
+      return seq
+    }),
+  }
+}

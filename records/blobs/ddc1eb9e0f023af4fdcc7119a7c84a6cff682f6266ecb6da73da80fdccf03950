@@ -1,0 +1,19 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { state } from "../src/state.mjs"
+test("nested snapshots are isolated and invalidate descendants", async (t) => {
+  let a = state(),
+    b = state(),
+    first = a.snapshot()
+  a.set("a", 4n)
+  a.mine()
+  let second = a.snapshot()
+  a.set("a", 5n)
+  assert.equal(b.get("a"), 0n)
+  assert(a.revert(second))
+  assert.equal(a.get("a"), 4n)
+  assert(a.revert(first))
+  assert.equal(a.height(), 0n)
+  assert.equal(a.get("a"), 0n)
+  assert(!a.revert(second))
+})

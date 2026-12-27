@@ -1,0 +1,258 @@
+{
+  "schema": "smithers/regeneration/1",
+  "profile": "repository-replay",
+  "upstream": "evmts/tevm",
+  "revision": "fe1bab68a0d74c0b5a6955bf2ccf0057c427a179",
+  "scope": "recorded-architecture",
+  "counts": {
+    "upstream": 977,
+    "output": 34,
+    "generated": 0,
+    "reused": 34,
+    "copied": 0,
+    "identical": 0,
+    "missing": 977,
+    "divergent": 0,
+    "additional": 34
+  },
+  "generated": [],
+  "reused": [
+    "tests/contracts.test.mjs",
+    "src/contracts.mjs",
+    "tests/state.test.mjs",
+    "src/state.mjs",
+    "tests/rpc.test.mjs",
+    "src/rpc.mjs",
+    "tests/common.test.mjs",
+    "src/common.mjs",
+    "tests/errors.test.mjs",
+    "src/errors.mjs",
+    "tests/codec.test.mjs",
+    "src/codec.mjs",
+    "tests/backend.test.mjs",
+    "src/backend.mjs",
+    "tests/transactions.test.mjs",
+    "src/transactions.mjs",
+    "tests/blocks.test.mjs",
+    "src/blocks.mjs",
+    "tests/abi.test.mjs",
+    "src/abi.mjs",
+    "tests/devtools.test.mjs",
+    "src/devtools.mjs",
+    "tests/client.test.mjs",
+    "src/client.mjs",
+    "tests/http.test.mjs",
+    "src/http.mjs",
+    "tests/server.test.mjs",
+    "src/server.mjs",
+    "tests/predeploys.test.mjs",
+    "src/predeploys.mjs",
+    "tests/mcp.test.mjs",
+    "src/mcp.mjs",
+    "tests/integration.test.mjs",
+    "src/index.mjs"
+  ],
+  "copied": [],
+  "identical": [],
+  "missing": 977,
+  "divergent": [],
+  "additional": [
+    "src/abi.mjs",
+    "src/backend.mjs",
+    "src/blocks.mjs",
+    "src/client.mjs",
+    "src/codec.mjs",
+    "src/common.mjs",
+    "src/contracts.mjs",
+    "src/devtools.mjs",
+    "src/errors.mjs",
+    "src/http.mjs",
+    "src/index.mjs",
+    "src/mcp.mjs",
+    "src/predeploys.mjs",
+    "src/rpc.mjs",
+    "src/server.mjs",
+    "src/state.mjs",
+    "src/transactions.mjs",
+    "tests/abi.test.mjs",
+    "tests/backend.test.mjs",
+    "tests/blocks.test.mjs",
+    "tests/client.test.mjs",
+    "tests/codec.test.mjs",
+    "tests/common.test.mjs",
+    "tests/contracts.test.mjs",
+    "tests/devtools.test.mjs",
+    "tests/errors.test.mjs",
+    "tests/http.test.mjs",
+    "tests/integration.test.mjs",
+    "tests/mcp.test.mjs",
+    "tests/predeploys.test.mjs",
+    "tests/rpc.test.mjs",
+    "tests/server.test.mjs",
+    "tests/state.test.mjs",
+    "tests/transactions.test.mjs"
+  ],
+  "compilerOutputs": [],
+  "blobs": {
+    "src/abi.mjs": {
+      "output": "eba989ad61cd91fe3ab10c935d19437e9eff6f6e",
+      "upstream": null
+    },
+    "src/backend.mjs": {
+      "output": "2c7c47ee7a4dd92996e3c3aa5ff3df0ba4f06dd3",
+      "upstream": null
+    },
+    "src/blocks.mjs": {
+      "output": "8e22748ffc9e2b0a857fef895b40c58347bc809e",
+      "upstream": null
+    },
+    "src/client.mjs": {
+      "output": "1f1e6d9fe4a48add94e4feeef62273c710465ffe",
+      "upstream": null
+    },
+    "src/codec.mjs": {
+      "output": "059e3ff13939d6422528e1bc1d1520c13deb9387",
+      "upstream": null
+    },
+    "src/common.mjs": {
+      "output": "c971dbc5d5557235a085e96de20f97abab84ed16",
+      "upstream": null
+    },
+    "src/contracts.mjs": {
+      "output": "ce41312bae63153b2acde3d795d4b3abb4e66320",
+      "upstream": null
+    },
+    "src/devtools.mjs": {
+      "output": "06149783ace666e635e6a134146377bcc4512375",
+      "upstream": null
+    },
+    "src/errors.mjs": {
+      "output": "b23066b131f135e5d9ec894ed46add99658f7fa0",
+      "upstream": null
+    },
+    "src/http.mjs": {
+      "output": "d3cf2c06eac11c5df1faf28a0382e63739048eac",
+      "upstream": null
+    },
+    "src/index.mjs": {
+      "output": "1a6106544e11ad6c081633625bc23d3a8edfe705",
+      "upstream": null
+    },
+    "src/mcp.mjs": {
+      "output": "b8ffd8b4aee7e09b256f427df7c7c1c2af9ad617",
+      "upstream": null
+    },
+    "src/predeploys.mjs": {
+      "output": "73f623cd282aec652653dae76d8df9e96797b964",
+      "upstream": null
+    },
+    "src/rpc.mjs": {
+      "output": "462a3d2f70128cd95282d0f584975c8d3d78d12d",
+      "upstream": null
+    },
+    "src/server.mjs": {
+      "output": "960bb91961ca4604733319bb794de96373781cc5",
+      "upstream": null
+    },
+    "src/state.mjs": {
+      "output": "68448efd3a15a8768bb502dd5da0f85b167a5558",
+      "upstream": null
+    },
+    "src/transactions.mjs": {
+      "output": "dcd2af7502f08cd260583cffd5efc6f05141acc0",
+      "upstream": null
+    },
+    "tests/abi.test.mjs": {
+      "output": "c03bb180e2916e0233e749867e3bbfe574410eda",
+      "upstream": null
+    },
+    "tests/backend.test.mjs": {
+      "output": "0b715c1ae218a63d36f8e6a5c942568fb87d78a3",
+      "upstream": null
+    },
+    "tests/blocks.test.mjs": {
+      "output": "ca5ccf5d900a72cf5ccfd47b08e4ab1403d7b423",
+      "upstream": null
+    },
+    "tests/client.test.mjs": {
+      "output": "541e1d27f8678b9cf920720ee081dff75858242f",
+      "upstream": null
+    },
+    "tests/codec.test.mjs": {
+      "output": "ea8de19a57b085b5d9d62d8838e33d42ff59e3b4",
+      "upstream": null
+    },
+    "tests/common.test.mjs": {
+      "output": "2af6e6d2dba3f6ed135c72c28e664c61661384a7",
+      "upstream": null
+    },
+    "tests/contracts.test.mjs": {
+      "output": "674a3136f597ff549779e39f1816c33698389e6a",
+      "upstream": null
+    },
+    "tests/devtools.test.mjs": {
+      "output": "846811fd90b1c4e6ba9334aa13c32f1e99a4f385",
+      "upstream": null
+    },
+    "tests/errors.test.mjs": {
+      "output": "e7ac648df7fb67be79fc2c36e2d4437fd148caf8",
+      "upstream": null
+    },
+    "tests/http.test.mjs": {
+      "output": "99fe3236e6ffcfe1cbb91f19c455b97181b780bd",
+      "upstream": null
+    },
+    "tests/integration.test.mjs": {
+      "output": "0dcc79983c4dbf8216b202af7eb9acf744cff216",
+      "upstream": null
+    },
+    "tests/mcp.test.mjs": {
+      "output": "83ee3b86f0f412e393951181eae18abfd35bf5ec",
+      "upstream": null
+    },
+    "tests/predeploys.test.mjs": {
+      "output": "8a0239e15c90280acac7ae27dd00ebd09eeaff95",
+      "upstream": null
+    },
+    "tests/rpc.test.mjs": {
+      "output": "e7323546c8c8b2e963ee0b5484f83462dfcca401",
+      "upstream": null
+    },
+    "tests/server.test.mjs": {
+      "output": "397eb49e48f6ae586de238fdbcdf477d9e872298",
+      "upstream": null
+    },
+    "tests/state.test.mjs": {
+      "output": "174b3ba94a31f907a321f714147f734879287d3e",
+      "upstream": null
+    },
+    "tests/transactions.test.mjs": {
+      "output": "366723483f0e5d024a164dc4aa89bb890308351a",
+      "upstream": null
+    }
+  },
+  "repeat": {
+    "identical": 34,
+    "total": 34,
+    "missing": [],
+    "extra": [],
+    "changed": [],
+    "equal": true,
+    "passed": true
+  },
+  "behavior": {
+    "passed": true,
+    "first": {
+      "compile": true,
+      "acceptance": true,
+      "unit": 18
+    },
+    "second": {
+      "compile": true,
+      "acceptance": true,
+      "unit": 18
+    }
+  },
+  "sourceParity": false,
+  "missingPathsSha256": "e51834ba0194b97961050b1996b078710c331965c5df1d21e7340809713a2a28"
+}

@@ -1,0 +1,7 @@
+# Common
+
+Normalize chain configuration, hardfork selection and block tags into immutable client inputs.
+
+[Upstream responsibility](https://github.com/evmts/tevm/tree/ef892d5c3dcd4e28df439c3df15ac376fe9c59dc/packages/common)
+
+Export create(dependencies) returning methods normalize, resolveBlock. Each takes one input object and optional context. Use the shared contracts module for wiring.

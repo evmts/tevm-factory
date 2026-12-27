@@ -1,0 +1,26 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/common.mjs"
+test("256-bit chain IDs, hardfork activation and conflicts", async (t) => {
+  const c = create(),
+    config = c.normalize({
+      chainId: "0x" + "f".repeat(64),
+      forks: [
+        { name: "x", block: "0x1" },
+        { name: "y", block: "0xa" },
+      ],
+    })
+  assert(Object.isFrozen(config))
+  assert.equal(config.chainId, (1n << 256n) - 1n)
+  assert.equal(c.resolveBlock({ config, tag: "latest", height: 10n }).fork, "y")
+  assert.equal(c.resolveBlock({ config, tag: "0x9" }).fork, "x")
+  assert.throws(() =>
+    c.normalize({
+      chainId: "0x1",
+      forks: [
+        { name: "x", block: "0x0" },
+        { name: "y", block: "0x0" },
+      ],
+    }),
+  )
+})

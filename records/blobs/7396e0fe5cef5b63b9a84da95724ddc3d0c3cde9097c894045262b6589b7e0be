@@ -1,0 +1,30 @@
+import { Effect as Fx } from "effect"
+
+export error ConfigError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new ConfigError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  return {
+    load: attempt(async ({ chainId }: { chainId: number }) => {
+      if (!Number.isSafeInteger(chainId) || chainId <= 0) throw Error("Invalid chain")
+      return Object.freeze({ chainId })
+    }),
+    provide: attempt(
+      ({
+        config,
+        run,
+      }: {
+        config: { chainId: number }
+        run: (c: Readonly<{ chainId: number }>) => unknown
+      }) => run(Object.freeze({ ...config })),
+    ),
+  }
+}

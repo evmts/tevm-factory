@@ -1,0 +1,14 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/blocks.mjs"
+test("canonical replacement invalidates receipts and reports removed logs", async (t) => {
+  let blocks = [{ height: 1n, hash: "h", logs: [{ address: "a", topics: ["x"] }], receipts: [{ id: "r" }] }],
+    b = create({ blocks })
+  let query = { from: 1n, to: 1n, address: ["a", "b"], topics: [null] }
+  assert.equal(b.getLogs(query).length, 1)
+  blocks.push({ height: 1n, hash: "g", logs: [], receipts: [] })
+  assert.equal(b.getBlock({ tag: "latest" }).receipts.length, 0)
+  assert.equal(b.getLogs(query).length, 0)
+  assert(b.getLogs({ ...query, removed: true })[0].removed)
+  assert.throws(() => b.getLogs({ from: 0n, to: 99999n }))
+})

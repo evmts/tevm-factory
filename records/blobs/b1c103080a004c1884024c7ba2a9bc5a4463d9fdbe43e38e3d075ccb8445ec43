@@ -1,0 +1,12 @@
+export function create({ db } = {}) {
+  return {
+    snapshot() {
+      if (!db?.snapshot) throw Error("No snapshot backend")
+      return db.snapshot()
+    },
+    revert({ id }) {
+      if (!db?.revert) throw Error("No snapshot backend")
+      return db.revert(id)
+    },
+  }
+}

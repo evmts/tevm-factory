@@ -1,0 +1,45 @@
+import { Effect as Fx } from "effect"
+
+export error NonceError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new NonceError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  const accounts = new Map<string, { next: bigint; pending: Set<bigint>; failed: Set<bigint> }>()
+  return {
+    reserve: attempt(async ({ sender, start = 0n }: { sender: string; start?: bigint }) => {
+      if (!sender || start < 0n) throw Error("Invalid sender or base nonce")
+      let state = accounts.get(sender) ?? {
+        next: start,
+        pending: new Set<bigint>(),
+        failed: new Set<bigint>(),
+      }
+      accounts.set(sender, state)
+      const first = state.failed.values().next()
+      const n = first.done ? state.next++ : first.value
+      state.failed.delete(n)
+      state.pending.add(n)
+      return n
+    }),
+    settle: attempt(async ({ sender, nonce, ok, rebase }: any) => {
+      const a = accounts.get(sender)
+      if (!a) throw Error("Unknown sender")
+      if (rebase !== undefined) {
+        if (typeof rebase !== "bigint" || rebase < 0n) throw Error("Invalid nonce")
+        a.next = rebase
+        a.pending.clear()
+        a.failed.clear()
+        return
+      }
+      if (!a.pending.delete(nonce)) throw Error("Unknown reservation")
+      if (!ok) a.failed.add(nonce)
+    }),
+  }
+}

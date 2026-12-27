@@ -1,0 +1,13 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_engine.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("versioned engine actions require a grant and hash", async (t) => {
+  let send = async (x) => x.method,
+    x = create({ send, allowed: true })
+  assert.equal(await run(x.payload({ version: 1, payload: {} })), "engine_newPayloadV1")
+  await assert.rejects(run(x.payload({ version: 9 })))
+  await assert.rejects(run(x.forkchoice({ version: 1, head: "bad" })))
+  await assert.rejects(run(create({ send }).payload({ version: 1, payload: {} })))
+})

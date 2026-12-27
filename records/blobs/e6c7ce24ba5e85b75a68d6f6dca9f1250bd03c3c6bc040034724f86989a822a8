@@ -1,0 +1,39 @@
+export function create({ send } = {}) {
+  async function submit(requests, single, signal, timeout = 10000) {
+    const ids = new Set(requests.map((r) => r.id))
+    if (!requests.length || ids.has(undefined) || ids.size !== requests.length) throw Error("Invalid IDs")
+    const deadline = AbortSignal.timeout(timeout),
+      guard = signal ? AbortSignal.any([signal, deadline]) : deadline
+    guard.throwIfAborted()
+    const body = JSON.stringify(single ? requests[0] : requests)
+    let listener
+    try {
+      const aborted = new Promise((_, reject) => {
+        listener = () => reject(guard.reason)
+        guard.addEventListener("abort", listener, { once: true })
+      })
+      const raw = await Promise.race([send({ body, signal: guard }), aborted])
+      const data = JSON.parse(raw),
+        rows = single ? [data] : data
+      if (!Array.isArray(rows)) throw Error("Expected response batch")
+      const out = new Map()
+      for (const row of rows) {
+        if (
+          row?.jsonrpc !== "2.0" ||
+          !ids.delete(row.id) ||
+          Object.hasOwn(row, "result") === Object.hasOwn(row, "error")
+        )
+          throw Error("Invalid response")
+        out.set(row.id, row)
+      }
+      if (ids.size) throw Error("Incomplete response")
+      return requests.map((r) => out.get(r.id))
+    } finally {
+      guard.removeEventListener("abort", listener)
+    }
+  }
+  return {
+    post: async ({ request, signal, timeout }) => (await submit([request], true, signal, timeout))[0],
+    batch: ({ requests, signal, timeout }) => submit(requests, false, signal, timeout),
+  }
+}

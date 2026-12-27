@@ -1,0 +1,13 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/backend.mjs"
+test("isolate clients and abort outstanding activity on release", async (t) => {
+  let b = create({ providers: { local: ({ signal }) => ({ signal, read: () => signal.throwIfAborted() }) } })
+  let a = await b.open({ kind: "local" }),
+    other = await b.open({ kind: "local" })
+  await b.close({ handle: a })
+  assert.throws(() => a.read())
+  other.read()
+  await b.close({ handle: other })
+  await assert.rejects(b.open({ kind: "unknown" }))
+})

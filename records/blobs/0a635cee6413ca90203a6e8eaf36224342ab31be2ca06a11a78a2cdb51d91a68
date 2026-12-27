@@ -1,0 +1,15 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_nonce.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("no duplicate issuance and reorg reset", async (t) => {
+  let c = create()
+  const reserve = () => run(c.reserve({ sender: "a" }))
+  let nonces = await Promise.all(Array.from({ length: 5 }, reserve))
+  assert.deepEqual(nonces, [0n, 1n, 2n, 3n, 4n])
+  await run(c.settle({ sender: "a", nonce: 2n, ok: false }))
+  assert.equal(await reserve(), 2n)
+  await run(c.settle({ sender: "a", rebase: 7n }))
+  assert.equal(await reserve(), 7n)
+})

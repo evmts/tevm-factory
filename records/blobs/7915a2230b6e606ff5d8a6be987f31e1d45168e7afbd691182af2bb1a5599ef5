@@ -1,0 +1,62 @@
+import { invalid, quantity, address, hex } from "./contracts.mjs"
+export function dispatch(db, chainId, input) {
+  if (!input || typeof input.method !== "string") invalid()
+  const { method, params = [] } = input
+  if (!Array.isArray(params)) invalid()
+  const arity = (n) => {
+    if (params.length !== n) invalid()
+  }
+  switch (method) {
+    case "eth_chainId":
+      arity(0)
+      return hex(BigInt(chainId))
+    case "eth_blockNumber":
+      arity(0)
+      return hex(db.height())
+    case "eth_getBalance":
+      if (params.length !== 1 && (params.length !== 2 || params[1] !== "latest")) invalid()
+      return hex(db.get(address(params[0])))
+    case "anvil_setBalance":
+      arity(2)
+      db.set(address(params[0]), quantity(params[1]))
+      return true
+    case "eth_getCode":
+      if (params.length !== 1 && (params.length !== 2 || params[1] !== "latest")) invalid()
+      return db.code(address(params[0]))
+    case "eth_getStorageAt":
+      if (params.length !== 2 && (params.length !== 3 || params[2] !== "latest")) invalid()
+      return db.slot(address(params[0]), quantity(params[1]))
+    case "anvil_setCode":
+      arity(2)
+      if (typeof params[1] !== "string" || !/^0x(?:[a-f0-9]{2})*$/i.test(params[1])) invalid()
+      db.setCode(address(params[0]), params[1])
+      return true
+    case "anvil_setStorageAt":
+      arity(3)
+      if (typeof params[2] !== "string" || !/^0x[a-f0-9]{64}$/i.test(params[2])) invalid()
+      db.setSlot(address(params[0]), quantity(params[1]), params[2])
+      return true
+    case "evm_increaseTime":
+      arity(1)
+      return hex(db.advance(quantity(params[0])))
+    case "evm_snapshot":
+      arity(0)
+      return hex(db.snapshot())
+    case "evm_revert":
+      arity(1)
+      return db.revert(quantity(params[0]))
+    case "evm_mine":
+      arity(0)
+      db.mine()
+      return "0x0"
+    default:
+      throw Object.assign(Error("Method not found"), { code: -32601 })
+  }
+}
+
+// Loaded only on explicit server acquisition. Request dispatch stays portable.
+export async function nodeHttp() {
+  const { createServer } = await import("node:http")
+  const { once } = await import("node:events")
+  return { createServer, once }
+}

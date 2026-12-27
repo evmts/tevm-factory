@@ -1,0 +1,332 @@
+{
+  "schema": "smithers/regeneration/1",
+  "profile": "effect-repository-replay",
+  "upstream": "evmts/tevm-effect",
+  "revision": "d65b84429932f192f33ab37e57ad0444d62601c8",
+  "scope": "recorded-architecture",
+  "counts": {
+    "upstream": 104,
+    "output": 36,
+    "generated": 0,
+    "reused": 36,
+    "copied": 0,
+    "identical": 0,
+    "missing": 103,
+    "divergent": 1,
+    "additional": 35
+  },
+  "generated": [],
+  "reused": [
+    "tests/contracts.test.mjs",
+    "src/contracts.mjs",
+    "tests/state.test.mjs",
+    "src/state.mjs",
+    "tests/rpc.test.mjs",
+    "src/rpc.mjs",
+    "tests/effect_config.test.mjs",
+    "src/effect_config.vibe",
+    "tests/effect_codec.test.mjs",
+    "src/effect_codec.vibe",
+    "tests/effect_backend.test.mjs",
+    "src/effect_backend.vibe",
+    "tests/effect_storage.test.mjs",
+    "src/effect_storage.vibe",
+    "tests/effect_nonce.test.mjs",
+    "src/effect_nonce.vibe",
+    "tests/effect_transport.test.mjs",
+    "src/effect_transport.vibe",
+    "tests/effect_eth.test.mjs",
+    "src/effect_eth.vibe",
+    "tests/effect_engine.test.mjs",
+    "src/effect_engine.vibe",
+    "tests/effect_abi.test.mjs",
+    "src/effect_abi.vibe",
+    "tests/effect_light.test.mjs",
+    "src/effect_light.vibe",
+    "tests/effect_replay.test.mjs",
+    "src/effect_replay.vibe",
+    "tests/effect_streams.test.mjs",
+    "src/effect_streams.vibe",
+    "tests/effect_platform.test.mjs",
+    "src/effect_platform.vibe",
+    "tests/effect_server.test.mjs",
+    "src/effect_server.vibe",
+    "tests/integration.test.mjs",
+    "src/index.vibe"
+  ],
+  "copied": [],
+  "identical": [],
+  "missing": 103,
+  "divergent": [
+    "src/index.vibe"
+  ],
+  "additional": [
+    "src/contracts.mjs",
+    "src/effect_abi.vibe",
+    "src/effect_backend.vibe",
+    "src/effect_codec.vibe",
+    "src/effect_config.vibe",
+    "src/effect_engine.vibe",
+    "src/effect_eth.vibe",
+    "src/effect_light.vibe",
+    "src/effect_nonce.vibe",
+    "src/effect_platform.vibe",
+    "src/effect_replay.vibe",
+    "src/effect_server.vibe",
+    "src/effect_storage.vibe",
+    "src/effect_streams.vibe",
+    "src/effect_transport.vibe",
+    "src/rpc.mjs",
+    "src/state.mjs",
+    "tests/contracts.test.mjs",
+    "tests/effect_abi.test.mjs",
+    "tests/effect_backend.test.mjs",
+    "tests/effect_codec.test.mjs",
+    "tests/effect_config.test.mjs",
+    "tests/effect_engine.test.mjs",
+    "tests/effect_eth.test.mjs",
+    "tests/effect_light.test.mjs",
+    "tests/effect_nonce.test.mjs",
+    "tests/effect_platform.test.mjs",
+    "tests/effect_replay.test.mjs",
+    "tests/effect_server.test.mjs",
+    "tests/effect_storage.test.mjs",
+    "tests/effect_streams.test.mjs",
+    "tests/effect_transport.test.mjs",
+    "tests/integration.test.mjs",
+    "tests/rpc.test.mjs",
+    "tests/state.test.mjs"
+  ],
+  "compilerOutputs": [
+    "build/effect_abi.js",
+    "build/effect_backend.js",
+    "build/effect_codec.js",
+    "build/effect_config.js",
+    "build/effect_engine.js",
+    "build/effect_eth.js",
+    "build/effect_light.js",
+    "build/effect_nonce.js",
+    "build/effect_platform.js",
+    "build/effect_replay.js",
+    "build/effect_server.js",
+    "build/effect_storage.js",
+    "build/effect_streams.js",
+    "build/effect_transport.js",
+    "build/index.js",
+    "src/effect_abi.d.ts",
+    "src/effect_abi.d.vibe.ts",
+    "src/effect_abi.js",
+    "src/effect_backend.d.ts",
+    "src/effect_backend.d.vibe.ts",
+    "src/effect_backend.js",
+    "src/effect_codec.d.ts",
+    "src/effect_codec.d.vibe.ts",
+    "src/effect_codec.js",
+    "src/effect_config.d.ts",
+    "src/effect_config.d.vibe.ts",
+    "src/effect_config.js",
+    "src/effect_engine.d.ts",
+    "src/effect_engine.d.vibe.ts",
+    "src/effect_engine.js",
+    "src/effect_eth.d.ts",
+    "src/effect_eth.d.vibe.ts",
+    "src/effect_eth.js",
+    "src/effect_light.d.ts",
+    "src/effect_light.d.vibe.ts",
+    "src/effect_light.js",
+    "src/effect_nonce.d.ts",
+    "src/effect_nonce.d.vibe.ts",
+    "src/effect_nonce.js",
+    "src/effect_platform.d.ts",
+    "src/effect_platform.d.vibe.ts",
+    "src/effect_platform.js",
+    "src/effect_replay.d.ts",
+    "src/effect_replay.d.vibe.ts",
+    "src/effect_replay.js",
+    "src/effect_server.d.ts",
+    "src/effect_server.d.vibe.ts",
+    "src/effect_server.js",
+    "src/effect_storage.d.ts",
+    "src/effect_storage.d.vibe.ts",
+    "src/effect_storage.js",
+    "src/effect_streams.d.ts",
+    "src/effect_streams.d.vibe.ts",
+    "src/effect_streams.js",
+    "src/effect_transport.d.ts",
+    "src/effect_transport.d.vibe.ts",
+    "src/effect_transport.js",
+    "src/index.d.ts",
+    "src/index.d.vibe.ts",
+    "src/index.js"
+  ],
+  "blobs": {
+    "src/contracts.mjs": {
+      "output": "55d8029fdf7dc04db560398ac3b568eb6a6ad76e",
+      "upstream": null
+    },
+    "src/effect_abi.vibe": {
+      "output": "68d9e150ef0d560a07aa9598e26e4340c9fd891b",
+      "upstream": null
+    },
+    "src/effect_backend.vibe": {
+      "output": "9ed01949274b17409072b856d99f051dcfc404cf",
+      "upstream": null
+    },
+    "src/effect_codec.vibe": {
+      "output": "85468660e24134f538ee22b5a5c2919716801998",
+      "upstream": null
+    },
+    "src/effect_config.vibe": {
+      "output": "1e0e3e162a2b47f7d04b8036c64d0e01977c8eab",
+      "upstream": null
+    },
+    "src/effect_engine.vibe": {
+      "output": "31bd7b1b6587698f243a1305d4ee9d88bdbc8c65",
+      "upstream": null
+    },
+    "src/effect_eth.vibe": {
+      "output": "4900a404db7214a1e90179e0a4ff7db23021adb7",
+      "upstream": null
+    },
+    "src/effect_light.vibe": {
+      "output": "f8d008be36de9886df48586a29b29688b7a4867c",
+      "upstream": null
+    },
+    "src/effect_nonce.vibe": {
+      "output": "805c66b97fd39a7eaccc528177d0aad9b187e4a4",
+      "upstream": null
+    },
+    "src/effect_platform.vibe": {
+      "output": "83ea9676fd66d8045f02424dbe38b4d49bd682bf",
+      "upstream": null
+    },
+    "src/effect_replay.vibe": {
+      "output": "5d8df843975f4c2fc24882cc3a7aa697b4176bd2",
+      "upstream": null
+    },
+    "src/effect_server.vibe": {
+      "output": "c5fe4493c739a6b6816dc1316e8e74131255babb",
+      "upstream": null
+    },
+    "src/effect_storage.vibe": {
+      "output": "15da2a525fb7ab898ec91f4cfe5fe363286793ae",
+      "upstream": null
+    },
+    "src/effect_streams.vibe": {
+      "output": "a894b1a5124866b0fdaa57b84f0a39b35e30ffc9",
+      "upstream": null
+    },
+    "src/effect_transport.vibe": {
+      "output": "ac807a579a5bd17be00408bb5f77a44e0b3c5b16",
+      "upstream": null
+    },
+    "src/index.vibe": {
+      "output": "f561154dfe0c19093a095e218933e969c7b91ba4",
+      "upstream": "ba27e75829e6f769528ee7ce8f738b78fa776f22"
+    },
+    "src/rpc.mjs": {
+      "output": "4cd6deefccb9a4d20752bdc31743102d5ab43065",
+      "upstream": null
+    },
+    "src/state.mjs": {
+      "output": "68448efd3a15a8768bb502dd5da0f85b167a5558",
+      "upstream": null
+    },
+    "tests/contracts.test.mjs": {
+      "output": "c3863a712b7cc8a13b46d1fe1db7bb86098d99eb",
+      "upstream": null
+    },
+    "tests/effect_abi.test.mjs": {
+      "output": "33be48936c948a5bf9c638a1f477fced8687050b",
+      "upstream": null
+    },
+    "tests/effect_backend.test.mjs": {
+      "output": "6cc91b73a8f6c0be2186a91d5c95da2c50a7d53f",
+      "upstream": null
+    },
+    "tests/effect_codec.test.mjs": {
+      "output": "8a1902a08e410abb4edf3c7e2aa3552f43fb265f",
+      "upstream": null
+    },
+    "tests/effect_config.test.mjs": {
+      "output": "b920a474b18239896e5b4ac98a4837e11831166f",
+      "upstream": null
+    },
+    "tests/effect_engine.test.mjs": {
+      "output": "c69c921265f5d61488a4fcaee9970924af552bcd",
+      "upstream": null
+    },
+    "tests/effect_eth.test.mjs": {
+      "output": "440d329349be5cd8d43ee440265885c04791b7d2",
+      "upstream": null
+    },
+    "tests/effect_light.test.mjs": {
+      "output": "e8bb179b300c78f098d0c118d366ab819fe12d95",
+      "upstream": null
+    },
+    "tests/effect_nonce.test.mjs": {
+      "output": "80e7cdd39aad241835046437444f741ebe5b553f",
+      "upstream": null
+    },
+    "tests/effect_platform.test.mjs": {
+      "output": "99529baed7c3bb09688719c058133b68844040ca",
+      "upstream": null
+    },
+    "tests/effect_replay.test.mjs": {
+      "output": "41b3b029d943c3711731f1edbeff67b90869545d",
+      "upstream": null
+    },
+    "tests/effect_server.test.mjs": {
+      "output": "6be72e76d7c03d2407566661ce3bb91cdac81e4c",
+      "upstream": null
+    },
+    "tests/effect_storage.test.mjs": {
+      "output": "f1471d64d27e5d7daa02e7b310381828c0f681a9",
+      "upstream": null
+    },
+    "tests/effect_streams.test.mjs": {
+      "output": "f201c641535fabd25fe7ee871511593be50da859",
+      "upstream": null
+    },
+    "tests/effect_transport.test.mjs": {
+      "output": "e9dc58a6c9e9c5adda60cec283c670ded53370db",
+      "upstream": null
+    },
+    "tests/integration.test.mjs": {
+      "output": "a567e509418f6c989c02f6c8992e156bc0a6a0cc",
+      "upstream": null
+    },
+    "tests/rpc.test.mjs": {
+      "output": "e7323546c8c8b2e963ee0b5484f83462dfcca401",
+      "upstream": null
+    },
+    "tests/state.test.mjs": {
+      "output": "174b3ba94a31f907a321f714147f734879287d3e",
+      "upstream": null
+    }
+  },
+  "repeat": {
+    "identical": 36,
+    "total": 36,
+    "missing": [],
+    "extra": [],
+    "changed": [],
+    "equal": true,
+    "passed": true
+  },
+  "behavior": {
+    "passed": true,
+    "first": {
+      "compile": true,
+      "acceptance": true,
+      "unit": 19
+    },
+    "second": {
+      "compile": true,
+      "acceptance": true,
+      "unit": 19
+    }
+  },
+  "sourceParity": false,
+  "missingPathsSha256": "d3749d03f6620036e9f38b5c6406f5638f0598163ff7370ff566bdbe5a6a8154"
+}

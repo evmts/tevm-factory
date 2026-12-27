@@ -1,0 +1,30 @@
+export function create({} = {}) {
+  function reject(code) {
+    throw Object.assign(Error("Invalid JSON-RPC"), { code })
+  }
+  return {
+    parse({ text }) {
+      let value
+      try {
+        value = JSON.parse(text)
+      } catch {
+        reject(-32700)
+      }
+      let items = Array.isArray(value) ? value : [value]
+      if (!items.length) reject(-32600)
+      for (const x of items)
+        if (
+          x?.jsonrpc !== "2.0" ||
+          typeof x.method !== "string" ||
+          (x.id != null && typeof x.id !== "string" && !Number.isSafeInteger(x.id)) ||
+          (x.params !== undefined && (!x.params || typeof x.params !== "object"))
+        )
+          reject(-32600)
+      return value
+    },
+    serialize({ results }) {
+      const r = results.filter((x) => x !== undefined)
+      return r.length ? JSON.stringify(r) : undefined
+    },
+  }
+}

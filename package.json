@@ -4,6 +4,7 @@
   "dependencies": {
     "@effect/platform-node-shared": "4.2.1",
     "@effect/sql-sqlite-node": "4.2.1",
+    "@ethersproject/abi": "5.8.0",
     "@smthrs/agent": "1.0.0-rc.28",
     "@smthrs/artifacts": "1.0.0-rc.28",
     "@smthrs/database": "1.0.0-rc.28",
@@ -17,7 +18,8 @@
     "@smthrs/registry": "1.0.0-rc.28",
     "@smthrs/scorers": "1.0.0-rc.28",
     "@smthrs/step-cache": "1.0.0-rc.28",
-    "effect": "4.2.1"
+    "effect": "4.2.1",
+    "ws": "8.21.0"
   },
   "devDependencies": {
     "vibelang-runtime": "0.0.16",

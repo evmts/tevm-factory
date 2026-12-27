@@ -1,0 +1,15 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_replay.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("reject changed input, absent and incomplete records", async (t) => {
+  let log = [],
+    x = create({ log }),
+    key = { method: "x", params: [1], version: "v1" }
+  await run(x.record({ ...key, result: 7 }))
+  assert.equal(await run(create({ log }).replay(key)), 7)
+  await assert.rejects(run(x.replay({ ...key, params: [2] })))
+  delete log[0].result
+  await assert.rejects(run(x.replay(key)))
+})

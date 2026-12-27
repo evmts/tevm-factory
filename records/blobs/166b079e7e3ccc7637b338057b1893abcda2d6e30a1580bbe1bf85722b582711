@@ -1,0 +1,12 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/devtools.mjs"
+import { state } from "../src/state.mjs"
+test("nested controls and backend compatibility", async (t) => {
+  let c = create({ db: state() }),
+    m = c.snapshot()
+  let n = c.snapshot()
+  assert(c.revert({ id: m }))
+  assert(!c.revert({ id: n }))
+  assert.throws(() => create().snapshot())
+})

@@ -1,0 +1,19 @@
+export function create({ snapshot, execute, commit } = {}) {
+  async function run(input, send) {
+    const state = structuredClone(await snapshot())
+    const result = await execute({ ...input, state })
+    if (!result.ok) throw Object.assign(Error("Execution reverted"), { code: 3, data: result.data })
+    if (send) await commit(state)
+    return result
+  }
+  let tail = Promise.resolve()
+  return {
+    call: (input) => run(input, false),
+    estimateGas: async (input) => (await run(input, false)).gas,
+    send(input) {
+      const next = tail.then(() => run(input, true))
+      tail = next.catch(() => {})
+      return next
+    },
+  }
+}

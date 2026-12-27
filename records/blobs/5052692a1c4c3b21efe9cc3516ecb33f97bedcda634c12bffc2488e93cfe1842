@@ -1,0 +1,7 @@
+# Codec
+
+Compose checked domain value codecs and typed RPC errors at the service boundary.
+
+[Upstream responsibility](https://github.com/evmts/tevm-effect/tree/ad718f90b52d77804fc29a2b4531e59c055e3af5/src/services/codec.vibe)
+
+Export create(dependencies) returning methods decode, encode. Each takes one input object and optional context. Use the shared contracts module for wiring.

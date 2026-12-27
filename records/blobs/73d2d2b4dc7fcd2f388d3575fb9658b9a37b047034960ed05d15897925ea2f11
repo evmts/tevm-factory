@@ -1,0 +1,21 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_eth.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("validate before calling a transport", async (t) => {
+  let count = 0,
+    x = create({
+      request: async (input) => {
+        count++
+        if (input.params[1] === "0x1") throw Error("unknown block")
+        return "0xa"
+      },
+    })
+  await assert.rejects(run(x.balance({ address: "bad" })))
+  assert.equal(count, 0)
+  let address = "0x" + "00".repeat(20)
+  assert.equal(await run(x.balance({ address })), 10n)
+  await assert.rejects(run(x.balance({ address, block: "0x1" })))
+  assert.equal(await run(x.call({ transaction: { to: address } })), "0xa")
+})

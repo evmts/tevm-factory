@@ -1,0 +1,30 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/abi.mjs"
+test("overload signatures, tuple arrays, dynamic calldata, malformed returns and topics", async (t) => {
+  let a = create(),
+    abi = [
+      "function transfer(address,uint256) returns(bool)",
+      "function transfer(bytes)",
+      "function pack((uint256,bytes)[])",
+      "event Changed(uint256 indexed value)",
+    ]
+  let data = a.encode({ abi, name: "transfer(address,uint256)", args: ["0x" + "01".repeat(20), 3] })
+  assert(data.startsWith("0xa9059cbb"))
+  assert.throws(() => a.encode({ abi, name: "transfer", args: [] }))
+  let packed = a.encode({ abi, name: "pack", args: [[[1, "0xab"]]] })
+  assert(packed.endsWith("ab" + "0".repeat(62)))
+  assert.throws(() => a.decode({ abi, name: "transfer(address,uint256)", data: "0xff" }))
+  assert.equal(
+    a
+      .decode({
+        abi,
+        name: "Changed",
+        event: true,
+        data: "0x",
+        topics: [null, "0x" + "0".repeat(63) + "1"],
+      })[0]
+      .toString(),
+    "1",
+  )
+})

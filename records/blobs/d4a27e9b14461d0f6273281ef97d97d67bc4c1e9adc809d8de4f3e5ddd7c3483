@@ -1,0 +1,32 @@
+import { Effect as Fx } from "effect"
+import { Interface } from "@ethersproject/abi"
+export error AbiError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new AbiError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  return {
+    encode: attempt(async ({ abi, name, args = [], code, bytecode }: any) => {
+      const api = new Interface(abi)
+      if (bytecode !== undefined) {
+        if (!/^0x(?:[a-f0-9]{2})+$/i.test(bytecode)) throw Error("Missing bytecode")
+        return bytecode + api.encodeDeploy(args).slice(2)
+      }
+      if (code === "0x") throw Error("Missing contract")
+      return api.encodeFunctionData(name, args)
+    }),
+    decode: attempt(async ({ abi, name, data, revert, event, topics }: any) => {
+      const api = new Interface(abi)
+      if (revert) return api.decodeErrorResult(name, data)
+      if (event) return api.decodeEventLog(name, data, topics)
+      return api.decodeFunctionResult(name, data)
+    }),
+  }
+}

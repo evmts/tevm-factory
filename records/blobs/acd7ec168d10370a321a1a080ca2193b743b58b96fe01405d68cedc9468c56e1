@@ -1,0 +1,29 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { assemble, createMemoryClient, services, requestEffect } from "../src/index.js"
+import { Effect } from "effect"
+test("two isolated clients and the public dispatcher", async (t) => {
+  const a = createMemoryClient(),
+    b = createMemoryClient(),
+    address = "0x" + "02".repeat(20)
+  const call = (client, method, ...params) => client.request({ method, params })
+  let id = await call(a, "evm_snapshot")
+  await call(a, "anvil_setBalance", address, "0xa")
+  assert.equal(await call(a, "eth_getBalance", address), "0xa")
+  assert.equal(await call(b, "eth_getBalance", address), "0x0")
+  assert(await call(a, "evm_revert", id))
+  await assert.rejects(call(a, "unknown"), { code: -32601 })
+  assert.equal(
+    await Effect.runPromise(
+      requestEffect({ method: "injected" }).pipe(
+        Effect.provide(services({ request: async (x) => x.method })),
+      ),
+    ),
+    "injected",
+  )
+  const ports = assemble()
+  assert.equal(
+    await Effect.runPromise(ports.effect_transport.request({ id: "1", method: "eth_chainId" })),
+    "0x7a69",
+  )
+})

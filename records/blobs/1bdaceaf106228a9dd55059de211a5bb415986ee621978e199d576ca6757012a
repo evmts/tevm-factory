@@ -1,0 +1,17 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/transactions.mjs"
+test("never commit a simulation, failed send or estimate", async () => {
+  let commits = 0,
+    t = create({
+      snapshot: () => ({ nonce: 0 }),
+      execute: ({ state, fail }) => ({ ok: !fail, gas: 21000n, nonce: ++state.nonce }),
+      commit: () => commits++,
+    })
+  assert.equal((await t.call({})).nonce, 1)
+  assert.equal(await t.estimateGas({}), 21000n)
+  await assert.rejects(t.send({ fail: true }))
+  assert.equal(commits, 0)
+  assert.equal((await t.send({})).nonce, 1)
+  assert.equal(commits, 1)
+})

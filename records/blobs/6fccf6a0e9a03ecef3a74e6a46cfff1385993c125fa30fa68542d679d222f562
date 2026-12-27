@@ -1,0 +1,28 @@
+import { Effect as Fx } from "effect"
+import { quantity, hex } from "./contracts.mjs"
+export error CodecError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new CodecError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  return {
+    encode: attempt(async ({ kind, value }: { kind: string; value: bigint | Uint8Array }) => {
+      if (kind === "quantity") return hex(value)
+      if (kind !== "bytes" || !(value instanceof Uint8Array)) throw Error("Expected bytes")
+      return "0x" + Array.from(value, (b) => b.toString(16).padStart(2, "0")).join("")
+    }),
+    decode: attempt(async ({ kind, hex }: { kind: string; hex: string }) => {
+      if (kind === "quantity") return quantity(hex)
+      if (kind !== "bytes" || typeof hex !== "string" || !/^0x(?:[0-9a-fA-F]{2})*$/.test(hex))
+        throw Error("Invalid bytes")
+      return Uint8Array.from(hex.slice(2).match(/../g) ?? [], (s) => Number.parseInt(s, 16))
+    }),
+  }
+}

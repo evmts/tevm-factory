@@ -1,0 +1,13 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/predeploys.mjs"
+test("reject collisions, missing bytecode and other networks", async (t) => {
+  let p = create(),
+    addr = "0x" + "00".repeat(20),
+    item = { address: addr, code: "0x00" }
+  p.initialize({ chainId: 1, contracts: [item] })
+  assert.deepEqual(p.resolve({ chainId: 1, address: addr }), item)
+  assert.throws(() => p.resolve({ chainId: 2, address: addr }))
+  assert.throws(() => p.initialize({ chainId: 1, contracts: [item, item] }))
+  assert.throws(() => p.initialize({ chainId: 1, contracts: [{ address: addr }] }))
+})

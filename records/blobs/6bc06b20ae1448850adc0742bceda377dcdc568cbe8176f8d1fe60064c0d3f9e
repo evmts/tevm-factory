@@ -1,0 +1,42 @@
+import { invalid } from "./contracts.mjs"
+import { Effect as Fx } from "effect"
+
+export error StreamsError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new StreamsError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  const active = new Set()
+  return {
+    subscribe: attempt(async ({ after = 0, limit = 16 }: any) => {
+      if (!Number.isSafeInteger(limit) || limit < 1) throw Error("Invalid capacity")
+      const queue: any[] = []
+      let cursor = after
+      const handle = {
+        push(event: any) {
+          if (!active.has(handle) || !Number.isSafeInteger(event.seq)) invalid()
+          if (event.seq <= cursor) return false
+          if (queue.length >= limit) invalid()
+          cursor = event.seq
+          queue.push({ ...event })
+          return true
+        },
+        read() {
+          return queue.splice(0)
+        },
+      }
+      active.add(handle)
+      return handle
+    }),
+    close: attempt(async ({ handle }: any) => {
+      if (active.delete(handle)) handle.read()
+    }),
+  }
+}

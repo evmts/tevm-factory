@@ -1,0 +1,16 @@
+export function create({ request } = {}) {
+  const reads = ["eth_chainId", "eth_getBalance", "eth_blockNumber"]
+  return {
+    catalog: () => [...reads],
+    async invoke({ method, params = [], signal }) {
+      signal?.throwIfAborted()
+      if (!reads.includes(method) || !Array.isArray(params) || (method !== "eth_getBalance" && params.length))
+        throw Error("Tool denied")
+      try {
+        return await request({ method, params })
+      } catch {
+        throw Error("Request failed")
+      }
+    },
+  }
+}

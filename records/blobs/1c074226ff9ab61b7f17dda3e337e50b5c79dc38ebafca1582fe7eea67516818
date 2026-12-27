@@ -1,0 +1,45 @@
+import { Effect as Fx } from "effect"
+
+export error ReplayError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new ReplayError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  const log = deps.log ?? []
+  async function stable(x: any): Promise<string> {
+    if (x === null || typeof x === "boolean" || typeof x === "string" || Number.isFinite(x))
+      return JSON.stringify(x)
+    if (Array.isArray(x)) return "[" + (await Promise.all(Array.from(x, stable))).join(",") + "]"
+    if (typeof x !== "object" || Object.getPrototypeOf(x) !== Object.prototype) throw Error("Expected JSON")
+    const parts: string[] = []
+    for (const k of Object.keys(x).sort()) parts.push(JSON.stringify(k) + ":" + (await stable(x[k])))
+    return "{" + parts.join(",") + "}"
+  }
+  async function identity(x: any) {
+    if (!x.method || !x.version) throw Error("Missing identity")
+    return stable(x)
+  }
+  return {
+    record: attempt(async ({ result, ...request }: any) => {
+      const id = await identity(request)
+      const value = structuredClone(result)
+      const evidence = await stable(value)
+      if (result === undefined || log.some((entry: any) => entry.id === id)) throw Error("Invalid record")
+      log.push({ id, result: value, evidence })
+    }),
+    replay: attempt(async (request: any) => {
+      const id = await identity(request)
+      const row = log.find((entry: any) => entry.id === id)
+      if (!row || row.result === undefined || row.evidence !== (await stable(row.result)))
+        throw Error("Unknown or incomplete record")
+      return structuredClone(row.result)
+    }),
+  }
+}

@@ -1,0 +1,17 @@
+import { Interface } from "@ethersproject/abi"
+export function create({} = {}) {
+  return {
+    encode({ abi, name, args = [] }) {
+      return new Interface(abi).encodeFunctionData(name, args)
+    },
+    decode({ abi, name, data, event = false, revert = false, topics }) {
+      const api = new Interface(abi)
+      if (event) {
+        const t = topics?.[0] === null ? [api.getEventTopic(name), ...topics.slice(1)] : topics
+        return api.decodeEventLog(name, data, t)
+      }
+      if (revert) return api.decodeErrorResult(name, data)
+      return api.decodeFunctionResult(name, data)
+    },
+  }
+}

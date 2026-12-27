@@ -1,0 +1,18 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { assemble, createMemoryClient } from "../src/index.mjs"
+test("two isolated clients and the public dispatcher", async (t) => {
+  const a = createMemoryClient(),
+    b = createMemoryClient(),
+    address = "0x" + "02".repeat(20)
+  const call = (client, method, ...params) => client.request({ method, params })
+  let id = await call(a, "evm_snapshot")
+  await call(a, "anvil_setBalance", address, "0xa")
+  assert.equal(await call(a, "eth_getBalance", address), "0xa")
+  assert.equal(await call(b, "eth_getBalance", address), "0x0")
+  assert(await call(a, "evm_revert", id))
+  await assert.rejects(call(a, "unknown"), { code: -32601 })
+  const services = assemble()
+  assert.equal(await services.client.request({ method: "eth_chainId" }), "0x7a69")
+  assert.deepEqual(services.mcp.catalog(), ["eth_chainId", "eth_getBalance", "eth_blockNumber"])
+})

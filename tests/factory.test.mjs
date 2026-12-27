@@ -1,3 +1,4 @@
+import { interfacesOnly } from "../tools/interfaces.mjs"
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync, writeFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
@@ -79,9 +80,24 @@ test("a product cannot use one output as another output's directory", () => {
 for (const file of readdirSync("products").filter((f) => f.endsWith(".json") && f !== "default.json")) {
   const selected = JSON.parse(readFileSync(join("products", file)))
   if (selected.scope === "repository") {
+    test(file + " replays every reviewed answer and passes CI", async t => {
+      const dir = scratch(t)
+      const out = join(dir, "out")
+      execFileSync(process.execPath, ["factory.mjs", "ci", "--product", "products/" + file, "--out", out],
+        { encoding: "utf8", timeout: 120000 })
+      const run = JSON.parse(readFileSync(join(out, "run-report.json")))
+      const ci = JSON.parse(readFileSync(join(out, "ci-report.json")))
+      assert.equal(run.misses, 0)
+      assert.equal(run.hits, 1 + 3 * Object.keys(selected.files).length)
+      assert.equal(run.journaledEvidenceCount, run.hits)
+      assert.equal(ci.build, run.executionId)
+      assert.equal(ci.passed, true)
+      assert(ci.checks.unit >= Object.keys(selected.files).length)
+      assert(ci.checks.acceptance)
+    })
     test(file + " compiles its real contract, opens the test lanes and refuses incomplete CI", async (t) => {
       const dir = scratch(t)
-      const args = { ...settings, product: selected }
+      const args = { ...settings, product: selected, ...interfacesOnly(join(dir, "interfaces")) }
       const rows = await previewSteps(args)
       const { steps } = planFor(selected)
       const lanes = Object.keys(selected.files).slice(1)

@@ -1,0 +1,7 @@
+# Abi
+
+Bind typed contract calls, deployment and event decoding to the injected backend.
+
+[Upstream responsibility](https://github.com/evmts/tevm-effect/tree/ad718f90b52d77804fc29a2b4531e59c055e3af5/src/actions/contract.vibe)
+
+Export create(dependencies) returning methods encode, decode. Each takes one input object and optional context. Use the shared contracts module for wiring.

@@ -1,0 +1,15 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/mcp.mjs"
+test("read-only catalog, redaction and closed sessions", async (t) => {
+  let m = create({
+    request: async ({ method }) => {
+      if (method === "eth_getBalance") throw Error("private")
+      return 1
+    },
+  })
+  assert.equal(await m.invoke({ method: "eth_chainId" }), 1)
+  for (let method of ["unknown", "anvil_setBalance", "eth_getBalance"])
+    await assert.rejects(m.invoke({ method }), (e) => !e.message.includes("private"))
+  await assert.rejects(m.invoke({ method: "eth_chainId", signal: AbortSignal.abort() }))
+})

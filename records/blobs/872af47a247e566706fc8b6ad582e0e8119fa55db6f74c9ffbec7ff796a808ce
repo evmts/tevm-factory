@@ -1,0 +1,22 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_transport.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("pending cap, cancellation and no write retries", async (t) => {
+  let count = 0,
+    x = create({
+      limit: 1,
+      send: ({ method }, { signal }) => {
+        count++
+        if (method === "eth_sendTransaction") throw Error("temporary")
+        return new Promise((_, reject) => signal.addEventListener("abort", () => reject(Error("cancelled"))))
+      },
+    })
+  let p = run(x.request({ id: "r", method: "eth_call" }))
+  await assert.rejects(run(x.request({ id: "s", method: "eth_call" })))
+  await run(x.cancel({ id: "r" }))
+  await assert.rejects(p)
+  await assert.rejects(run(x.request({ id: "w", method: "eth_sendTransaction" })))
+  assert.equal(count, 2)
+})

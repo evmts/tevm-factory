@@ -1,0 +1,16 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/server.mjs"
+test("serve and close loopback without calling an external host", async (t) => {
+  let s = create({ request: async ({ method }) => method })
+  let h = await s.listen({})
+  try {
+    let url = "http://127.0.0.1:" + h.port
+    let post = (body) => fetch(url, { method: "POST", body }).then((r) => r.json())
+    assert.equal((await post("bad")).error.code, -32700)
+    assert.equal((await post('{"jsonrpc":"2.0","method":"read","id":1}')).result, "read")
+  } finally {
+    await s.close({ handle: h })
+  }
+  await s.close({ handle: h })
+})

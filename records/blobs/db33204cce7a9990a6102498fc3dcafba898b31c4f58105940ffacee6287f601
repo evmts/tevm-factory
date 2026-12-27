@@ -1,0 +1,72 @@
+import { Effect as Fx } from "effect"
+import { nodeHttp } from "./rpc.mjs"
+export error ServerError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new ServerError({ cause }),
+    })
+}
+export function scoped(deps: any) {
+  const service = create(deps)
+  return Fx.acquireRelease(service.listen({}), (handle) => Fx.orDie(service.close({ handle })))
+}
+export function create(deps: any = {}) {
+  const active = new Map<any, () => Promise<void>>()
+  return {
+    listen: attempt(async (_options: unknown, signal) => {
+      const { createServer, once } = await (deps.platform ?? nodeHttp)()
+      const stop = new AbortController()
+      const server = createServer(async (req, res) => {
+        let id = null
+        try {
+          let body = ""
+          req.setEncoding("utf8")
+          for await (const chunk of req) {
+            body += chunk
+            if (body.length > 1048576) throw Error("Body too large")
+          }
+          const x = JSON.parse(body)
+          id = x.id ?? null
+          if (
+            req.headers.origin ||
+            req.method !== "POST" ||
+            x.jsonrpc !== "2.0" ||
+            typeof x.method !== "string"
+          )
+            throw Error("Invalid request")
+          const result = await deps.request(x, { signal: stop.signal })
+          res.end(JSON.stringify({ id, jsonrpc: "2.0", result }))
+        } catch {
+          res.end(JSON.stringify({ id, jsonrpc: "2.0", error: { code: -32603, message: "Request failed" } }))
+        }
+      })
+      const ready = once(server, "listening")
+      server.listen(0, "127.0.0.1")
+      await ready
+      if (signal.aborted) {
+        server.close()
+        signal.throwIfAborted()
+      }
+      const handle = { port: (server.address() as any).port }
+      active.set(handle, async () => {
+        stop.abort()
+        const done = once(server, "close")
+        server.close()
+        server.closeAllConnections()
+        await done
+      })
+      return handle
+    }),
+    close: attempt(async ({ handle }: any) => {
+      const end = active.get(handle)
+      if (end) {
+        active.delete(handle)
+        await end()
+      }
+    }),
+  }
+}

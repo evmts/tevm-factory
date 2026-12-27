@@ -24,8 +24,8 @@ Each command after the tests builds in a fresh workspace, runs Smithers CI and p
 | --- | ---: | --- |
 | [Default](products/default.json) | 13 | Recorded and runnable offline |
 | [effect](products/effect.json) | 13 | Changes three actions and shares ten |
-| [tevm architecture](products/repository.json) | 52 | 16 independent test requests ready, 16 implementations to author |
-| [effect architecture](products/effect-repository.json) | 55 | 17 independent test requests ready, 17 implementations to author |
+| [tevm architecture](products/repository.json) | 52 | Reviewed local modules, 52 reusable actions |
+| [effect architecture](products/effect-repository.json) | 55 | Reviewed local modules, 55 reusable actions |
 
 These are local development methods. No transaction execution, live Ethereum transport, wallet integration or native ZEVM backend is included in the recorded example.
 
@@ -40,11 +40,13 @@ After compiling, run `node tools/explorer.mjs` to regenerate the comparison loca
 [Browse the source-linked modules](docs/architecture.md) and edit the [Markdown prompts](prompts). Inspect the work before dispatching any author.
 
 ```sh
-node factory.mjs build --product products/repository.json --interfaces
-node factory.mjs plan --product products/repository.json --packets .vibe/requests
+node factory.mjs start --product products/repository.json
+node factory.mjs start --product products/effect-repository.json
+node tools/interfaces.mjs .vibe/interfaces
+node factory.mjs plan --records .vibe/interfaces --product products/repository.json --packets .vibe/requests
 ```
 
-The first command replays the tested interface in isolation. The second exports ready requests without invoking a model. Follow [the author guide](docs/author.md) to supply answers and record them. An unfinished build fails CI. No repository-wide parity is claimed.
+The start command materializes the reviewed modules, compiles the output, runs every module test and the independent acceptance gate, then executes the local demo. To replace the feature answers, the last two commands prepare a fresh contract-only baseline and export test requests without dispatching a model. Keep passing `--records .vibe/interfaces` through planning and recording. See the [author guide](docs/author.md) for the packet loop. An unfinished build fails CI.
 
 [Smithers graph](Factory.vibe) · [Acceptance checks](checks/accept.mjs) · [Provenance](NOTICE.md)
 
@@ -60,7 +62,9 @@ git -C ../tevm-effect fetch origin main
 node tools/prove.mjs default ../tevm
 node tools/prove.mjs effect ../tevm-effect
 node tools/prove.mjs repository ../tevm
+node tools/prove.mjs repository-replay ../tevm
 node tools/prove.mjs effect-repository ../tevm-effect
+node tools/prove.mjs effect-repository-replay ../tevm-effect
 ```
 
 | Profile | Scope | Exact source paths | Behavior on both runs |
@@ -69,12 +73,14 @@ node tools/prove.mjs effect-repository ../tevm-effect
 | [effect](docs/regeneration/effect.json) | recorded-example | 0 / 104 | Passed |
 | [repository](docs/regeneration/repository.json) | module | 1 / 977 | Passed |
 | [effect-repository](docs/regeneration/effect-repository.json) | module | 1 / 104 | Passed |
+| [repository-replay](docs/regeneration/repository-replay.json) | recorded-architecture | 0 / 977 | Passed |
+| [effect-repository-replay](docs/regeneration/effect-repository-replay.json) | recorded-architecture | 0 / 104 | Passed |
 
-Each run writes two clean workspaces under `.vibe`. The module generator reads local rules and templates only. The recorded examples reuse the eight source and test files from their verified actions. Both paths run behavior checks before inspecting the upstream Git tree. No upstream files are copied or executed. Compiler products are listed separately.
+Each run writes two clean workspaces under `.vibe`. The module generator reads local rules and templates only. The recorded examples reuse the eight source and test files from their verified actions. The architecture replays validate the broader record sets independently. All paths run behavior checks before inspecting the upstream Git tree. No upstream files are copied or executed. Compiler products are listed separately.
 
 Open `comparison.json` beside the printed summary for every path. Generated, reused and copied describe origin. Identical, divergent, additional and missing compare paths and Git blobs with the fetched revision. The compact summaries retain the missing count and SHA-256 of the sorted JSON path list. Tests check the published blob IDs offline. To refresh a summary, review the full comparison before replacing its file under `docs/regeneration`.
 
-Exit 1 signals a failed check or unstable build. Exit 2 signals upstream drift in an emitted module, or any source difference when `REQUIRE_SOURCE_PARITY=1` is set. These module proofs cover selected files of the wider architecture. They do not establish equivalence for an entire repository or fill the independent authoring requests.
+Exit 1 signals a failed check or unstable build. Exit 2 signals upstream drift in an emitted module, or any source difference when `REQUIRE_SOURCE_PARITY=1` is set. These module proofs cover selected files of the wider architecture. The recorded architecture modules use their own public contracts. Their replay is separate from exact upstream regeneration.
 
 ## Check regeneration against upstream
 

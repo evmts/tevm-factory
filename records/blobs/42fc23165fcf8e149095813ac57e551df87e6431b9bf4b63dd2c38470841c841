@@ -1,0 +1,41 @@
+import { Effect as Fx } from "effect"
+
+export error TransportError {
+  cause: unknown
+}
+function attempt<A, B>(operation: (input: A, signal: AbortSignal) => B) {
+  return (input: A) =>
+    Fx.tryPromise({
+      try: async (signal) => operation(input, signal),
+      catch: (cause) => new TransportError({ cause }),
+    })
+}
+
+export function create(deps: any = {}) {
+  const active = new Map<unknown, AbortController>()
+  return {
+    request: attempt(async (packet: any, fiber) => {
+      const { id = Symbol(), method } = packet
+      if (active.has(id) || active.size >= (deps.limit ?? 32)) throw Error("Queue full or duplicate ID")
+      const abort = new AbortController()
+      active.set(id, abort)
+      const signal = AbortSignal.any([fiber, abort.signal])
+      try {
+        try {
+          return await deps.send(packet, { signal })
+        } catch (e) {
+          if (
+            !deps.retryReads ||
+            signal.aborted ||
+            !["eth_getBalance", "eth_chainId", "eth_blockNumber"].includes(method)
+          )
+            throw e
+          return await deps.send(packet, { signal })
+        }
+      } finally {
+        active.delete(id)
+      }
+    }),
+    cancel: attempt(async ({ id }: any) => active.get(id)?.abort()),
+  }
+}

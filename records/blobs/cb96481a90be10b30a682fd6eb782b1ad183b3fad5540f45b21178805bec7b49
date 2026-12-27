@@ -1,0 +1,17 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_server.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("ephemeral loopback port and explicit close", async (t) => {
+  let s = create({ request: async (x) => x.method })
+  let handle = await run(s.listen({}))
+  let url = "http://127.0.0.1:" + handle.port
+  try {
+    const reply = await fetch(url, { method: "POST", body: '{"jsonrpc":"2.0","id":1,"method":"ping"}' })
+    assert.equal((await reply.json()).result, "ping")
+  } finally {
+    await run(s.close({ handle }))
+  }
+  await assert.rejects(fetch(url))
+})

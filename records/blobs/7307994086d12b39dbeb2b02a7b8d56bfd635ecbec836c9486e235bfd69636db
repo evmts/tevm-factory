@@ -1,0 +1,163 @@
+import { createServer } from "node:http"
+import { once } from "node:events"
+import { WebSocketServer } from "ws"
+export function create({ request, subscribe } = {}) {
+  const active = new Map(),
+    size = 1024 * 1024
+  async function listen({ path, limit = 16 } = {}) {
+    if (!Number.isSafeInteger(limit) || limit < 1) throw Error("Invalid queue bound")
+    const stop = new AbortController(),
+      sockets = new Set(),
+      clients = new WeakMap()
+    const subscriptions = new Map()
+    let nextId = 0
+    function clear(socket) {
+      const entries = subscriptions.get(socket)
+      if (!entries) return
+      subscriptions.delete(socket)
+      for (const cancel of entries.values()) {
+        try {
+          cancel()
+        } catch {}
+      }
+    }
+    function subscription(socket, command, params) {
+      const entries = subscriptions.get(socket)
+      if (!entries || !Array.isArray(params)) throw Error("Missing WebSocket")
+      if (command === "eth_unsubscribe") {
+        const [id] = params
+        const end = entries.get(id)
+        if (!end) return false
+        entries.delete(id)
+        end()
+        return true
+      }
+      if (entries.size >= limit || !subscribe) throw Error("Unavailable or capacity exceeded")
+      const id = "0x" + (++nextId).toString(16)
+      const end = subscribe(params, (result) => {
+        if (!entries.has(id) || socket.readyState !== 1) return
+        if (socket.bufferedAmount > size) {
+          socket.terminate()
+          return
+        }
+        socket.send(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            method: "eth_subscription",
+            params: { subscription: id, result },
+          }),
+        )
+      })
+      if (typeof end !== "function") throw Error("Provider must supply cleanup")
+      entries.set(id, end)
+      return id
+    }
+    const failure = (code, id = null) => ({ jsonrpc: "2.0", id, error: { code, message: "Request failed" } })
+    async function dispatch(body, socket) {
+      let packet
+      try {
+        packet = JSON.parse(body)
+      } catch {
+        return failure(-32700)
+      }
+      let count = clients.get(socket) ?? 0
+      if (count >= limit) return failure(-32000)
+      clients.set(socket, count + 1)
+      try {
+        const one = async (x) => {
+          if (
+            x?.jsonrpc !== "2.0" ||
+            typeof x.method !== "string" ||
+            (x.id != null && typeof x.id !== "string" && !Number.isSafeInteger(x.id))
+          )
+            return failure(-32600)
+          let reply
+          try {
+            const result =
+              x.method === "eth_subscribe" || x.method === "eth_unsubscribe"
+                ? subscription(socket, x.method, x.params)
+                : await request({ method: x.method, params: x.params ?? [] }, { signal: stop.signal, socket })
+            reply = { jsonrpc: "2.0", id: x.id, result }
+          } catch (e) {
+            reply = failure(Number.isSafeInteger(e?.code) ? e.code : -32603, x.id)
+          }
+          return x.id === undefined ? undefined : reply
+        }
+        if (!Array.isArray(packet)) return await one(packet)
+        if (!packet.length || packet.length > limit) return failure(-32600)
+        const batch = (await Promise.all(packet.map(one))).filter(Boolean)
+        return batch.length ? batch : undefined
+      } finally {
+        clients.set(socket, clients.get(socket) - 1)
+      }
+    }
+    const server = createServer(async (req, res) => {
+      try {
+        if (req.headers.origin || req.method !== "POST") {
+          res.writeHead(405)
+          res.end()
+          return
+        }
+        let body = ""
+        req.setEncoding("utf8")
+        for await (const chunk of req) {
+          body += chunk
+          if (body.length > size) {
+            res.writeHead(413)
+            res.end()
+            return
+          }
+        }
+        const reply = await dispatch(body, req.socket)
+        res.writeHead(reply === undefined ? 204 : 200, { "content-type": "application/json" })
+        res.end(JSON.stringify(reply))
+      } catch {
+        res.destroy()
+      }
+    })
+    server.on("connection", (s) => {
+      sockets.add(s)
+      s.once("close", () => sockets.delete(s))
+    })
+    const ws = new WebSocketServer({ server, maxPayload: size, verifyClient: ({ origin }) => !origin })
+    ws.on("connection", (socket) => {
+      subscriptions.set(socket, new Map())
+      socket.once("close", () => clear(socket))
+      socket.on("error", () => socket.terminate())
+      socket.on("message", async (message) => {
+        try {
+          const result = await dispatch(message.toString(), socket)
+          if (socket.bufferedAmount > size) socket.terminate()
+          else if (result !== undefined && socket.readyState === 1) socket.send(JSON.stringify(result))
+        } catch {
+          socket.terminate()
+        }
+      })
+    })
+    const ready = once(server, "listening")
+    server.listen(path ? { path } : { host: "127.0.0.1", port: 0 })
+    await ready
+    const handle = { port: server.address().port, path }
+    active.set(handle, async () => {
+      stop.abort()
+      for (const socket of ws.clients) {
+        clear(socket)
+        socket.terminate()
+      }
+      ws.close()
+      for (const s of sockets) s.destroy()
+      await new Promise((resolve) => server.close(resolve))
+    })
+    return handle
+  }
+  return {
+    listen,
+    async close({ handle }) {
+      const end = active.get(handle)
+      if (end) {
+        active.delete(handle)
+        await end()
+      }
+    },
+  }
+}

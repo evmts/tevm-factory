@@ -1,0 +1,13 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_config.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("independent concurrent chain configurations", async (t) => {
+  let c = create()
+  const [a, b] = await Promise.all([1, 2].map((chainId) => run(c.load({ chainId }))))
+  assert.equal(a.chainId, 1)
+  assert.equal(b.chainId, 2)
+  await assert.rejects(run(c.load({ chainId: -1 })))
+  assert.equal(await run(c.provide({ config: a, run: (x) => x.chainId })), 1)
+})

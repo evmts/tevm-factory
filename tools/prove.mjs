@@ -16,17 +16,35 @@ const digest = value => createHash('sha256').update(value).digest('hex')
 
 function replay(profile, dest) {
   const workspace = join(dest, 'workspace')
-  execFileSync(process.execPath, ['factory.mjs', 'ci', '--product', 'products/' + profile + '.json', '--out', dest],
+  const product = profiles[profile].product ?? profile
+  execFileSync(process.execPath, ['factory.mjs', 'ci', '--product', 'products/' + product + '.json', '--out', dest],
     { cwd: root, stdio: 'inherit', timeout: 180000 })
-  const output = recording(profile, read(join(dest, 'run-report.json')), read(join(dest, 'ci-report.json')),
-    {}, file => readFileSync(join(workspace, file), 'utf8'))
+  const run = read(join(dest, 'run-report.json'))
+  const ci = read(join(dest, 'ci-report.json'))
+  const source = file => readFileSync(join(workspace, file), 'utf8')
+  if (!profiles[profile].product) recording(profile, run, ci, {}, source)
+  else {
+    const config = read(join(root, 'products', product + '.json'))
+    assert(run.scope === 'repository' && run.mode === 'replay' && !run.testsOnly)
+    assert.equal(run.misses, 0)
+    assert.equal(run.hits, 1 + 3 * Object.keys(config.files).length)
+    assert.equal(run.journaledEvidenceCount, run.hits)
+    assert.equal(ci.build, run.executionId)
+    assert(ci.passed && ci.checks.compile && ci.checks.acceptance && ci.checks.unit >= Object.keys(config.files).length)
+    assert.equal(new Set(run.steps.map(s => s.path)).size, run.hits)
+    for (const step of run.steps) {
+      assert.equal(step.cache, 'hit')
+      assert.match(step.path, /^(settings\.json|(src|tests|docs)\/[a-z][a-z0-9_.-]+)$/)
+      assert.equal(digest(source(step.path)), step.sha256)
+    }
+  }
   const files = snapshot(workspace)
-  const reused = output.steps.filter(step => files.has(step.path)).map(step => step.path)
+  const reused = run.steps.filter(step => files.has(step.path)).map(step => step.path)
   return {
     files: new Map(reused.map(file => [file, files.get(file)])),
     reused,
     compilerOutputs: [...files.keys()].filter(p => !reused.includes(p)).sort(),
-    checks: output.checks
+    checks: ci.checks
   }
 }
 
@@ -70,7 +88,7 @@ export function inventory(profile, target, first, second) {
   const repeat = compare(files, second.files)
   return {
     schema: 'smithers/regeneration/1', profile, upstream: profiles[profile].upstream, revision: target.revision,
-    scope: profiles[profile].generate ? 'module' : 'recorded-example',
+    scope: profiles[profile].generate ? 'module' : profiles[profile].product ? 'recorded-architecture' : 'recorded-example',
     counts, ...paths, compilerOutputs,
     blobs: Object.fromEntries([...files].sort().map(([file, output]) => [file, { output, upstream: target.files.get(file) ?? null }])),
     repeat: { ...repeat, passed: repeat.equal },

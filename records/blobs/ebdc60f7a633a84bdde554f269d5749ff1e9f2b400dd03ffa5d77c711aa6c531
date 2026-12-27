@@ -1,0 +1,14 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/errors.mjs"
+test("redact local causes and preserve valid revert bytes", async (t) => {
+  const e = create()
+  for (let code of [-32601, -32602, 3]) {
+    let err = e.classify({ code, message: "/private/token", data: "0xab" })
+    let wire = e.redact(err)
+    assert.equal(wire.code, code)
+    assert(!JSON.stringify(wire).includes("private"))
+    if (code === 3) assert.equal(wire.data, "0xab")
+  }
+  assert.equal(e.redact(e.classify(new Error("/private"))).code, -32603)
+})

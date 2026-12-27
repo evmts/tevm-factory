@@ -1,0 +1,32 @@
+export function create({ blocks = [] } = {}) {
+  const current = () => new Map(blocks.map((b) => [b.height, b]))
+  return {
+    getBlock({ tag, hash }) {
+      let chain = [...current().values()]
+      return structuredClone(
+        hash
+          ? chain.find((b) => b.hash === hash)
+          : tag === "latest"
+            ? chain.sort((a, b) => (a.height > b.height ? -1 : 1))[0]
+            : current().get(tag),
+      )
+    },
+    getLogs({ from, to, address, topics = [], removed = false }) {
+      if (from < 0n || to < from || to - from >= 10000n) throw Error("Range denied")
+      const canonical = current()
+      return blocks
+        .filter((b) => b.height >= from && b.height <= to)
+        .flatMap((b) => {
+          const orphan = canonical.get(b.height) !== b
+          if (orphan && !removed) return []
+          return b.logs
+            .filter(
+              (l) =>
+                (!address || [address].flat().includes(l.address)) &&
+                topics.every((x, i) => x === null || [x].flat().includes(l.topics[i])),
+            )
+            .map((l) => ({ ...structuredClone(l), removed: orphan }))
+        })
+    },
+  }
+}

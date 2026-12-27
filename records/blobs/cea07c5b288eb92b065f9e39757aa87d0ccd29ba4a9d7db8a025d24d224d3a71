@@ -1,0 +1,16 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_streams.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("deduplicate cursor and deliver removed events", async (t) => {
+  let s = create()
+  let handle = await run(s.subscribe({ after: 1, limit: 2 }))
+  for (let seq of [1, 2, 2, 3]) handle.push({ seq, removed: seq === 3 })
+  assert.deepEqual(handle.read(), [
+    { seq: 2, removed: false },
+    { seq: 3, removed: true },
+  ])
+  await run(s.close({ handle }))
+  assert.throws(() => handle.push({ seq: 4 }))
+})

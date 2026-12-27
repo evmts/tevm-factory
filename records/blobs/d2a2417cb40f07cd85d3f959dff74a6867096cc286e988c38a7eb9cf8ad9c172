@@ -1,0 +1,12 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/client.mjs"
+test("extension collision and independent transports", async (t) => {
+  let a = create({ request: async (x) => x.method }),
+    b = create({ request: async () => 42 })
+  a.extend({ name: "extra", handler: () => 7 })
+  assert.equal(await a.request({ method: "extra" }), 7)
+  assert.equal(await b.request({ method: "extra" }), 42)
+  assert.throws(() => a.extend({ name: "extra", handler: () => 0 }))
+  assert.equal(await a.request({ method: "read" }), "read")
+})

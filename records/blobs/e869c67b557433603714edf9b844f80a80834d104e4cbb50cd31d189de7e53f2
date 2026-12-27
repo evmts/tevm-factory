@@ -1,0 +1,12 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { create } from "../src/effect_platform.js"
+import { Effect } from "effect"
+const run = Effect.runPromise
+test("platform selection requires injected ports", async (t) => {
+  let s = create({ native: async (x) => x.value, wasm: async (x) => x.value })
+  for (let k of ["native", "wasm"]) {
+    assert.equal(await run(s[k]({ value: 5 })), 5)
+    await assert.rejects(run(create()[k]({})))
+  }
+})

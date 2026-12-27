@@ -1,0 +1,7 @@
+# Devtools
+
+Expose isolated balance, code, storage, mining, time and snapshot controls.
+
+[Upstream responsibility](https://github.com/evmts/tevm/tree/ef892d5c3dcd4e28df439c3df15ac376fe9c59dc/packages/actions)
+
+Export create(dependencies) returning methods snapshot, revert. Each takes one input object and optional context. Use the shared contracts module for wiring.
