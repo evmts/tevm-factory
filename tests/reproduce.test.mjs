@@ -47,6 +47,38 @@ test('comparison reads the remote tracking revision and rejects another project'
   assert.throws(()=>reference(d),/Expected origin/)
 })
 
+test('comparison sorts every difference list regardless of insertion order', () => {
+  // Neither the listed order nor its reverse is lexicographic within a group.
+  const first = [
+    ['missing/b.ts', '1'],
+    ['changed/b.ts', '1'],
+    ['missing/c.ts', '1'],
+    ['same.ts', '1'],
+    ['changed/c.ts', '1'],
+    ['missing/a.ts', '1'],
+    ['changed/a.ts', '1']
+  ]
+  const second = [
+    ['extra/b.ts', '1'],
+    ['changed/b.ts', '2'],
+    ['extra/c.ts', '1'],
+    ['same.ts', '1'],
+    ['changed/c.ts', '2'],
+    ['extra/a.ts', '1'],
+    ['changed/a.ts', '2']
+  ]
+  const expected = {
+    identical: 1,
+    total: 7,
+    missing: ['missing/a.ts', 'missing/b.ts', 'missing/c.ts'],
+    extra: ['extra/a.ts', 'extra/b.ts', 'extra/c.ts'],
+    changed: ['changed/a.ts', 'changed/b.ts', 'changed/c.ts'],
+    equal: false
+  }
+  assert.deepEqual(compare(new Map(first), new Map(second)), expected)
+  assert.deepEqual(compare(new Map([...first].reverse()), new Map([...second].reverse())), expected)
+})
+
 test('empty comparisons are not reported as equal', () => {
   assert.deepEqual(compare(new Map(), new Map()), {
     identical: 0,
