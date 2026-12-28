@@ -22,7 +22,7 @@ node factory.mjs start
 node factory.mjs start --product products/effect.json
 ```
 
-Each generated test file must run at least one passing test. Failures, skips and TODOs fail the unit gate. If verification stops, inspect the first failing command and the run directory printed under `.vibe`. For a failed gate, read `ci-report.json` there, fix the cause and rerun the checks.
+Each generated test file must run at least one passing test. Failures, skips and TODOs fail the unit gate. The reporter keeps the first failure even when later tests print long logs. If verification stops, inspect the first failing command and the run directory printed under `.vibe`. For a failed gate, read `ci-report.json` there, fix the cause and rerun the checks.
 
 Use createMemoryClient().request({method, params}). The generated JavaScript and VibeLang entry points expose the same local chain ID, balance, manual mining, snapshot and rollback calls. The Effect target also exposes NodeService and requestEffect. Both pass the same 32 snapshot and rollback scenarios.
 
