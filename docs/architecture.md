@@ -54,3 +54,11 @@ With the dependencies installed and the factory compiled, run `node factory.mjs 
 Both clients expose local EIP-1193 chain, balance, code, storage, time, mining and snapshot controls. The JavaScript ports support an injected execution engine, canonical block fixtures, ABI encoding and decoding, a bounded loopback HTTP/WebSocket listener, HTTP over a local socket, explicit transport injection and a read-only tool catalog. The Effect entry exposes `services(handler)` and `requestEffect(packet)`. It keeps host access behind explicit listener acquisition. Its engine, native/WASM and proof operations require supplied adapters. Without a verifier it refuses proof-backed reads.
 
 These profiles do not include an EVM engine, sync a live chain or verify Ethereum state proofs themselves. Server listeners are for isolated local use. The cross-module tests do not demonstrate compatibility with arbitrary public providers. The [JavaScript](regeneration/repository-replay.json) and [Effect](regeneration/effect-repository-replay.json) architecture reports classify all recorded source and test files as reuse.
+
+## Tested examples
+
+<!-- smithers:examples -->
+- The comparison uses the fetched upstream revision and rejects a different repository. [Test](../tests/reproduce.test.mjs#L32)
+- Editing only a generated test changes the comparison even when the implementation is identical. [Test](../tests/reproduce.test.mjs#L93)
+<!-- tests 80d86faa82ba3cb4f293920c6f7741e2f7dcb59648a5ad295019050348d51516 -->
+<!-- /smithers:examples -->
