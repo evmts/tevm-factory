@@ -6,6 +6,10 @@ An EIP-1193 memory client and a selectable VibeLang Effect service with the same
 
 [evmts/tevm](https://github.com/evmts/tevm/tree/ef892d5c3dcd4e28df439c3df15ac376fe9c59dc) is the default. For [evmts/tevm-effect](https://github.com/evmts/tevm-effect/tree/ad718f90b52d77804fc29a2b4531e59c055e3af5) select products/effect.json for the working example or products/effect-repository.json for the broader build.
 
+## Why Deployoor switched to EDR
+
+[Run the Smithers consumer trial](docs/deployoor.md) to reproduce the original dependency failure, compare the working Tevm and EDR graphs, move the evidence to a second machine and catch a different VM regression. A recorded trial covers all 15 cases without new registry access after setup. The live trial installs the published downstream packages in disposable directories.
+
 ## Run it
 
 Use Git, Node 26.15.1 and Bun 1.4.5 to match GitHub CI.

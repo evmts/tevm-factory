@@ -1,0 +1,21 @@
+{
+  "id": "deployoor/consumer/v1",
+  "owner": "Tevm release maintainers",
+  "source": "https://github.com/raycashxyz/deployoor/pull/47",
+  "base": "db7617a5eedf1c8f10ce96da1cbfdd190c9be7e4",
+  "request": "Install @deployoor/testing 0.3.1 and run the same transaction on npm, pnpm and Yarn.",
+  "observed": [
+    "Yarn Berry could not resolve @evmts/zevm-freebsd-arm64@0.0.0.",
+    "A mixed prerelease tree failed to import NoSignerAvailableError from @tevm/errors."
+  ],
+  "assumption": "Pinning a root prerelease does not freeze the sibling versions selected by its ranges. A workspace lock does not travel to the consumer.",
+  "correction": "Check a coherent resolution from the consumer root, then qualify the packed set with ordinary resolution before publication.",
+  "rejected": [
+    "Workspace-only checks miss downstream selection.",
+    "Root overrides are a diagnostic control. A library cannot impose them on its users.",
+    "An import alone cannot establish mining, receipt or rollback behavior."
+  ],
+  "gate": "Use the downstream client to transfer 1 ETH, deploy a contract, read 42, mine a reverting call and verify the recipient and contract balances.",
+  "variation": "Change a sibling constraint, keep the fixture unchanged and compare against the unaffected EDR release.",
+  "expiresWhen": "If the registry heals or a failure signature changes, stop and inspect. Never weaken the oracle to preserve a red demonstration."
+}

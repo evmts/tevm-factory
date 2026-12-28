@@ -78,3 +78,21 @@ export function verification(checks: string[], inputs: string[]) {
   })
   return { actions, flow }
 }
+
+// Registry reads are time dependent. Never reuse a fresh-install verdict as a cache hit.
+// Stop between phases so the operator can move the reviewed evidence to another host.
+export function consumerTrial(steps: string[]) {
+  const make = (id: string) => Action.make("Tevm/Consumer/" + id, {
+    implementationVersion: "deployoor/v1",
+    tier: "irreversible", payload: {}, success: Schema.String, error: Schema.String,
+    effects: { reads: [], writes: [], tier: "irreversible", mode: "expected", onConflict: "serialize" },
+  })
+  const actions = Object.fromEntries(steps.map(id => [id, make(id)]))
+  const flow = Flow.make("Tevm/Deployoor", {
+    payload: {}, success: Schema.String, error: Schema.String,
+    effects: { reads: [], writes: [], tier: "irreversible", mode: "expected", onConflict: "serialize" },
+    body: Node.capture({ steps }, () => steps.map(id => actions[id]!.call({}))
+      .reduce((before, after) => Node.andThen(before, after))),
+  })
+  return { flow, actions }
+}
