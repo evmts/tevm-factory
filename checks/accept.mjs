@@ -3,6 +3,7 @@ import { resolve } from "node:path"
 const { createMemoryClient } = await import(
   resolve(existsSync("src/index.vibe") ? "src/index.js" : "src/index.mjs")
 )
+import { checkRollback } from "./rollback.mjs"
 const db = createMemoryClient()
 const call = (method, ...params) => db.request({ method, params })
 import assert from "node:assert/strict"
@@ -18,4 +19,5 @@ for (let i = 0; i < 32; i++) {
   assert.equal(await call("eth_blockNumber"), "0x0")
   assert.equal(await call("evm_revert", mark), false)
 }
+await checkRollback(createMemoryClient)
 console.log("verified")

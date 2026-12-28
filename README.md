@@ -121,3 +121,7 @@ If verification fails, check that the product, prompts, records and digest come 
 <!-- /smithers:examples -->
 
 [Refresh these examples](https://github.com/smithersai/action/blob/95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03/docs/README.md) after changing a linked test.
+
+## What should the next build remember?
+
+[Snapshot history](lessons/rollback.json) is a versioned obligation maintained outside the generated product. Every acceptance run executes the [independent check](checks/rollback.mjs) after the original 32 cases. It creates two clients, discards a nested branch, writes again and restores an earlier checkpoint. A second client must keep its own history. The [checker tests](tests/rollback.test.mjs) deliberately break the implementation both ways and disable the client. The test must reject each variant. A contract change requires reviewing the lesson and the oracle together.

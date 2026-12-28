@@ -1,0 +1,13 @@
+{
+  "id": "snapshot-branch/v1",
+  "source": "prompts/state.md",
+  "owner": "Tevm Factory maintainers",
+  "request": "Restore a checkpoint after editing state twice without affecting another client.",
+  "counterexample": "A single checkpoint can pass all 32 original cases while a discarded descendant still restores stale state.",
+  "assumption": "The checkpoint history is per client. Reverting consumes the chosen checkpoint and all its descendants.",
+  "correction": "Restore the captured balances and height, discard descendants and preserve older checkpoints.",
+  "rejected": ["Clearing the whole checkpoint table loses older marks.", "Deleting only the selected mark resurrects abandoned changes."],
+  "gate": "checks/rollback.mjs",
+  "variation": "Return to an older mark after writing on the replacement branch while a second client owns its own marks.",
+  "expiresWhen": "The snapshot contract changes. Review the expectation and replace this version explicitly."
+}
