@@ -143,3 +143,16 @@ test("CI prints the measured verification interval", (t) => {
   assert.equal(printed, Math.round(report.elapsedMs))
   assert.equal(report.totalMs, report.elapsedMs)
 })
+
+test("repeated choices preserve the first lane in the authored packet", (t) => {
+  const packet = (...options) => {
+    const dir = join(scratch(t), "packets")
+    const result = cli("plan", "--cold", "--packets", dir, ...options)
+    assert.equal(result.status, 0, result.stderr)
+    return json(dir, "contracts-test.json")
+  }
+  const combined = packet("--choice", "contracts=repository,integration=repository")
+  const repeated = packet("--choice", "contracts=repository", "--choice", "integration=repository")
+  assert.notEqual(combined.stepKey, packet("--choice", "integration=repository").stepKey)
+  assert.deepEqual(repeated, combined)
+})
